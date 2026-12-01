@@ -47,10 +47,13 @@ export function Especialidades({ onVerTodas, onSelecionar }) {
     }, [medicos, especialidade]);
 
     const selecionar = (valor) => {
+        if (onSelecionar) {
+            onSelecionar(valor);
+            return;
+        }
         // clicar de novo no mesmo ícone desmarca o filtro
         const novo = especialidade === valor ? null : valor;
         setEspecialidade(novo);
-        onSelecionar?.(novo);
     };
 
     return (

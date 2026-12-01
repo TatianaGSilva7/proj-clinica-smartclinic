@@ -4,6 +4,10 @@ export async function buscarConsultas() {
   return get('/consultas');
 }
 
+export async function buscarHorarios() {
+  return get('/horarios');
+}
+
 export async function buscarConsultaPorId(id) {
   return get(`/consultas/${id}`);
 }

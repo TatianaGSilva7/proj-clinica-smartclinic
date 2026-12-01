@@ -23,7 +23,7 @@ export function Home({ navigation }) {
             >
                 <ProximaConsulta onDetalhes={() => navigation.navigate('Consulta')} />
                 <AcoesRapias onUnits={() => setVerUnidades(true)} />
-                <Especialidades />
+                <Especialidades onSelecionar={(especialidade) => navigation.navigate('Agendamento', { especialidade })} />
             </ScrollView>
             <UnidadesProximas visivel={verUnidades} onFechar={() => setVerUnidades(false)} />
         </SafeAreaView>

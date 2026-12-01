@@ -1,5 +1,5 @@
 import { AUTH_BASE_URL } from '../../../api/config';
-import { salvarToken, limparToken } from '../../../api/sessao';
+import { salvarToken, limparToken, obterToken } from '../../../api/sessao';
 
 // =======================================================================
 // LOGIN — POST /login e guarda o token no cofre
@@ -25,6 +25,15 @@ export async function login(email, senha) {
 
   await salvarToken(dados.token);
   return dados.usuario; // { id, nome, perfil }
+}
+
+export async function buscarPerfil() {
+  const token = await obterToken();
+  const resposta = await fetch(`${AUTH_BASE_URL}/perfil`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!resposta.ok) throw new Error(`Erro HTTP ${resposta.status}`);
+  return resposta.json();
 }
 
 // =======================================================================
