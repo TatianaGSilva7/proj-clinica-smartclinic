@@ -81,7 +81,10 @@ export function LoginBiometrico({ navigation }) {
               >
                 <View style={styles.sensorFundo}>
                   <Gradiente />
-                  <Fingerprint size={44} color={cores.branco} strokeWidth={2} />
+                  {/* Dentro de uma View para ficar por cima do gradiente absoluto. */}
+                  <View>
+                    <Fingerprint size={44} color={cores.branco} strokeWidth={2} />
+                  </View>
                 </View>
               </Pressable>
             </View>
