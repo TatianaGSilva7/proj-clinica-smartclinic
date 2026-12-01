@@ -8,6 +8,7 @@ import { BotaoSair } from './src/domains/login/components/BotaoSair';
 import { Home } from './src/domains/home/screen/Home';
 import { ConsultaScreen } from './src/domains/consultas/screen/ConsultaScreen';
 import { SinaisVitaisScreen } from './src/domains/consultas/screen/SinaisVitais';
+import { AgendamentoScreen } from './src/domains/consultas/screen/AgendamentoScreen';
 
 const Stack = createStackNavigator();
 
@@ -28,6 +29,7 @@ export default function App() {
           options={{ headerShown: true, title: 'Médicos', headerRight: () => <BotaoSair /> }}
         />
         <Stack.Screen name="Consulta" component={ConsultaScreen} />
+        <Stack.Screen name="Agendamento" component={AgendamentoScreen} />
         <Stack.Screen name="SinaisVitais" component={SinaisVitaisScreen} />
       </Stack.Navigator>
     </NavigationContainer>
