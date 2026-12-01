@@ -1,5 +1,5 @@
 import { AUTH_BASE_URL } from '../../../api/config';
-import { salvarToken, limparToken } from '../../../api/sessao';
+import { salvarToken, salvarUsuario, limparToken } from '../../../api/sessao';
 
 // =======================================================================
 // LOGIN — POST /login e guarda o token no cofre
@@ -24,6 +24,7 @@ export async function login(email, senha) {
   }
 
   await salvarToken(dados.token);
+  if (dados.usuario) await salvarUsuario(dados.usuario);
   return dados.usuario; // { id, nome, perfil }
 }
 
