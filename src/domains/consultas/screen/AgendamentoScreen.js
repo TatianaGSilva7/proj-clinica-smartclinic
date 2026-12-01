@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Check, ChevronLeft } from 'lucide-react-native';
+import { Bell, CalendarDays, Check, ChevronLeft, Clock, MapPin, MessageSquare } from 'lucide-react-native';
 import { buscarMedicos } from '../../medicos/services/medicosService';
 import { buscarPerfil } from '../../login/services/authService';
-import { buscarConsultas, buscarHorarios, criarConsulta } from '../services/consultasService';
+import { atualizarConsulta, buscarConsultas, buscarHorarios, criarConsulta } from '../services/consultasService';
 
 const roxo = '#3430AD';
 const especialidades = {
@@ -83,7 +83,8 @@ export function AgendamentoScreen({ navigation, route }) {
   const [hora, setHora] = useState(null);
   const [erro, setErro] = useState(null);
   const [salvando, setSalvando] = useState(false);
-  const [mensagem, setMensagem] = useState(null);
+  const [confirmada, setConfirmada] = useState(null);
+  const [verConsultas, setVerConsultas] = useState(false);
   const [dias] = useState(() => Array.from({ length: 7 }, (_, indice) => {
     const data = new Date();
     data.setDate(data.getDate() + indice);
@@ -121,7 +122,6 @@ export function AgendamentoScreen({ navigation, route }) {
     requisicaoEmCurso.current = true;
     setSalvando(true);
     setErro(null);
-    setMensagem(null);
     try {
       const [consultas, perfil] = await Promise.all([buscarConsultas(), buscarPerfil()]);
       if (ocupado(consultas, medico.id, dataHora) || new Date(dataHora) <= new Date()) {
@@ -131,17 +131,93 @@ export function AgendamentoScreen({ navigation, route }) {
         return;
       }
       const consulta = await criarConsulta({
-        usuarioId: perfil.id, medicoId: medico.id, dataHora, status: 'Confirmada',
+        usuarioId: perfil.id, medicoId: medico.id, dataHora, status: 'Confirmada', lembreteUmaHora: true,
       });
       setDados((atual) => ({ ...atual, consultas: [...consultas, consulta] }));
-      setHora(null);
-      setMensagem('Consulta agendada!');
+      setConfirmada(consulta);
     } catch {
       setErro('Não foi possível confirmar a consulta. Tente novamente.');
     } finally {
       requisicaoEmCurso.current = false;
       setSalvando(false);
     }
+  }
+
+  async function salvarLembrete(valor) {
+    if (requisicaoEmCurso.current) return;
+    requisicaoEmCurso.current = true;
+    setSalvando(true);
+    setErro(null);
+    try {
+      const atualizada = await atualizarConsulta(confirmada.id, { ...confirmada, lembreteUmaHora: valor });
+      setConfirmada(atualizada);
+    } catch {
+      setErro('Não foi possível salvar a preferência de lembrete.');
+    } finally {
+      requisicaoEmCurso.current = false;
+      setSalvando(false);
+    }
+  }
+
+  if (confirmada) {
+    const dataExibida = formatarData(confirmada.dataHora);
+    const horaExibida = confirmada.dataHora.slice(11, 16);
+    return (
+      <SafeAreaView style={styles.tela}>
+        <ScrollView contentContainerStyle={styles.confirmacao}>
+          {verConsultas ? (
+            <>
+              <Text accessibilityRole="header" style={styles.titulo}>Minhas consultas</Text>
+              {dados.consultas.filter((consulta) => consulta.usuarioId === confirmada.usuarioId)
+                .sort((a, b) => new Date(b.dataHora) - new Date(a.dataHora)).map((consulta) => (
+                <View key={consulta.id} style={styles.cartao}>
+                  <Text style={styles.negrito}>{medicos.find((item) => String(item.id) === String(consulta.medicoId))?.nome ?? 'Consulta'}</Text>
+                  <Text style={styles.texto}>{formatarData(consulta.dataHora)} · {consulta.dataHora.slice(11, 16)} · {consulta.status}</Text>
+                </View>
+              ))}
+            </>
+          ) : (
+            <>
+              <View style={styles.heroi}>
+                <View style={styles.selo}><Check color="#FFFFFF" size={28} /></View>
+                <Text accessibilityRole="header" style={styles.titulo}>Consulta agendada!</Text>
+                <Text style={[styles.secundario, styles.centralizado]}>Seu horário foi reservado. Confira os detalhes da consulta.</Text>
+              </View>
+              <View style={styles.cartao}>
+                <View style={styles.linha}><Identificacao medico={medico} /></View>
+                <View style={[styles.linha, styles.detalhes]}>
+                  <CalendarDays size={17} color={roxo} /><Text style={styles.texto}>{dataExibida}</Text>
+                  <Clock size={17} color={roxo} /><Text style={styles.texto}>{horaExibida}</Text>
+                </View>
+                {!!(medico.unidade || medico.endereco) && (
+                  <View style={styles.linha}><MapPin size={17} color={roxo} /><Text style={styles.texto}>{medico.unidade || medico.endereco}</Text></View>
+                )}
+              </View>
+              <View style={styles.cartao}>
+                <View style={styles.linha}><MessageSquare size={17} color="#087A62" /><Text style={styles.smsTitulo}>Prévia do SMS</Text></View>
+                <Text style={styles.sms}>SmartClinic: consulta confirmada com {medico.nome} em {dataExibida}, às {horaExibida}.</Text>
+              </View>
+              <View style={[styles.cartao, styles.linha]}>
+                <Bell size={19} color={roxo} />
+                <View style={styles.flex}>
+                  <Text style={styles.negrito}>Lembrar 1 hora antes</Text>
+                  <Text style={styles.secundario}>Preferência de lembrete</Text>
+                </View>
+                <Switch accessibilityLabel="Lembrar 1 hora antes" value={confirmada.lembreteUmaHora}
+                  disabled={salvando} onValueChange={salvarLembrete} trackColor={{ true: roxo }} />
+              </View>
+              {erro && <Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>}
+            </>
+          )}
+          <View style={styles.acoes}>
+            {!verConsultas && <Botao onPress={() => setVerConsultas(true)}>Ver minhas consultas</Botao>}
+            <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.popTo('Home')}>
+              <Text style={styles.linkTexto}>Voltar ao início</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
   }
 
   return (
@@ -175,7 +251,6 @@ export function AgendamentoScreen({ navigation, route }) {
         <Text style={styles.negrito}>Médicos disponíveis</Text>
         {!dados && !erro && <ActivityIndicator color={roxo} />}
         {erro && <Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>}
-        {mensagem && <Text accessibilityRole="alert" style={styles.negrito}>{mensagem}</Text>}
         {!dados && erro && <Botao onPress={carregar}>Tentar novamente</Botao>}
         {dados && !filtrados.length && <Text style={styles.secundario}>Nenhum médico disponível nesta especialidade.</Text>}
         {filtrados.map((item) => {
@@ -269,4 +344,14 @@ const styles = StyleSheet.create({
   desabilitado: { opacity: 0.45 },
   riscado: { textDecorationLine: 'line-through' },
   erro: { color: '#A52139', fontSize: 14 },
+  confirmacao: { flexGrow: 1, width: '100%', maxWidth: 560, alignSelf: 'center', padding: 16, gap: 12 },
+  heroi: { alignItems: 'center', padding: 22, gap: 10, backgroundColor: '#E3EAFF', borderBottomLeftRadius: 66, borderBottomRightRadius: 66 },
+  selo: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#10876F', borderWidth: 6, borderColor: '#BCEEDF', alignItems: 'center', justifyContent: 'center' },
+  centralizado: { textAlign: 'center' },
+  detalhes: { borderTopWidth: 1, borderColor: '#E2E7FC', paddingTop: 10 },
+  smsTitulo: { color: '#087A62', fontWeight: '700', fontSize: 14 },
+  sms: { backgroundColor: '#EEF2FF', color: '#424C72', padding: 10, borderRadius: 10, fontSize: 14 },
+  acoes: { marginTop: 'auto', paddingTop: 10, gap: 5 },
+  link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  linkTexto: { color: roxo, fontSize: 14, fontWeight: '600' },
 });
