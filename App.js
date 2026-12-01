@@ -1,4 +1,6 @@
 import React from 'react';
+import { useFonts } from 'expo-font';
+import { arquivosDeFonte } from './src/theme/tema';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { MedicosScreen } from './src/domains/medicos/screens/MedicosScreen';
@@ -12,6 +14,10 @@ import { SinaisVitaisScreen } from './src/domains/consultas/screen/SinaisVitais'
 const Stack = createStackNavigator();
 
 export default function App() {
+  // Se a fonte falhar, o app abre com a do sistema em vez de ficar em branco.
+  const [fontesProntas, erroFontes] = useFonts(arquivosDeFonte);
+  if (!fontesProntas && !erroFontes) return null;
+
   // Todas as rotas ficam sempre registradas: assim qualquer navigation.reset
   // (login, logout, sessão expirada) aponta para uma rota que existe.
   // Quem decide entre biometria e e-mail/senha é a LoginBiometrico, que
