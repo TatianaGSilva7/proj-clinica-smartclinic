@@ -1,209 +1,191 @@
-import React from "react";
-import { View, Text, Image, Pressable, StyleSheet } from "react-native";
-import { User } from "lucide-react-native";
+import React from 'react';
+import { View, Text, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
+import { Gradiente } from '../../../components/Gradiente';
+import { cores, fontes, sombras } from '../../../theme/tema';
+import { iniciais } from '../../../utils/nome';
+import { CLINICA } from '../../clinica/services/clinicaService';
+import { formatarDataHora, tempoAte } from '../../consultas/utils/formatarConsulta';
 
-const PLACEHOLDER_CONSULTA = {
-  data: "12 de agosto, 10:30",
-  medico: "Dr. Rafael A. Costa",
-  especialidade: "Cardiologia",
-  local: "Clínica Vita - Unidade Centro",
-  foto: null, 
-};
-
-export  function ProximaConsulta({
-  nome = "Tatiana",
-  avatar = null, 
-  consulta = PLACEHOLDER_CONSULTA,
+// Card azul da Home. Sempre mostra dado real: sem consulta marcada ou com erro,
+// diz isso, em vez de exibir uma consulta de exemplo.
+export function ProximaConsulta({
+  consulta,
+  medico,
+  carregando,
+  erro,
   onDetalhes,
   onReagendar,
+  onAgendar,
+  onTentarNovamente,
 }) {
-  const { data, medico, especialidade, local, foto } = consulta;
-
   return (
-    <View style={styles.container}>
-      <View style={styles.saudacao}>
-        {avatar ? (
-          <Image source={{ uri: avatar }} style={styles.avatar} />
-        ) : (
-          <View style={styles.avatar} />
-        )}
-        <View style={styles.saudacaoTextos}>
-          <Text style={styles.ola}>Olá, {nome}! 👋</Text>
-          <Text style={styles.subtitulo}>Como está se sentindo hoje?</Text>
-        </View>
-      </View>
+    <View style={styles.sombra}>
       <View style={styles.card}>
-        <View style={styles.cardTopo}>
-          <View style={styles.infos}>
-            <Text style={styles.proxima}>Próxima consulta</Text>
-            <Text style={styles.data}>{data}</Text>
-            <Text style={styles.medico}>{medico}</Text>
-            <Text style={styles.especialidade}>{especialidade}</Text>
+        <Gradiente />
+        {carregando && (
+          <View style={styles.centro}>
+            <ActivityIndicator color={cores.branco} />
           </View>
-
-          {foto ? (
-            <Image source={{ uri: foto }} style={styles.foto} />
-          ) : (
-            <View style={[styles.foto, styles.fotoPlaceholder]}>
-              <User size={48} color="#9AA3C7" strokeWidth={1.5} />
-            </View>
-          )}
-        </View>
-        <View style={styles.localRow}>
-          <View style={styles.ponto} />
-          <Text style={styles.local}>{local}</Text>
-        </View>
-        <View style={styles.botoes}>
-          <Pressable
-            onPress={onDetalhes}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.botao,
-              styles.botaoDetalhes,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Text style={styles.textoDetalhes}>Detalhes</Text>
-          </Pressable>
-          <Pressable
-            onPress={onReagendar}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.botao, pressed && styles.pressed]}
-          >
-            <Text style={styles.textoReagendar}>Reagendar</Text>
-          </Pressable>
-        </View>
+        )}
+        {!carregando && erro && (
+          <Mensagem
+            titulo="Não foi possível carregar"
+            texto="Confira sua conexão e tente de novo."
+            acao="Tentar novamente"
+            onAcao={onTentarNovamente}
+          />
+        )}
+        {!carregando && !erro && !consulta && (
+          <Mensagem
+            titulo="Nenhuma consulta marcada"
+            texto="Quando você agendar, ela aparece aqui."
+            acao="Agendar consulta"
+            onAcao={onAgendar}
+          />
+        )}
+        {!carregando && !erro && consulta && (
+          <Detalhes
+            consulta={consulta}
+            medico={medico}
+            onDetalhes={onDetalhes}
+            onReagendar={onReagendar}
+          />
+        )}
       </View>
     </View>
   );
 }
 
+function Detalhes({ consulta, medico, onDetalhes, onReagendar }) {
+  const local = [medico?.especialidade, CLINICA.unidade].filter(Boolean).join(' · ');
+
+  return (
+    <>
+      <View style={styles.topo}>
+        <Etiqueta />
+        <Text style={styles.quando}>{tempoAte(consulta.dataHora)}</Text>
+      </View>
+
+      <Text style={styles.data} adjustsFontSizeToFit numberOfLines={1}>
+        {formatarDataHora(consulta.dataHora)}
+      </Text>
+
+      <View style={styles.medico}>
+        <View style={styles.iniciais}>
+          <Text style={styles.iniciaisTexto}>{iniciais(medico?.nome)}</Text>
+        </View>
+        <View style={styles.flex}>
+          <Text style={styles.nome} numberOfLines={1}>
+            {medico?.nome ?? 'Médico a confirmar'}
+          </Text>
+          <Text style={styles.local} numberOfLines={1}>{local}</Text>
+        </View>
+      </View>
+
+      <View style={styles.botoes}>
+        <BotaoCard titulo="Ver detalhes" onPress={onDetalhes} cheio />
+        <BotaoCard titulo="Reagendar" onPress={onReagendar} />
+      </View>
+    </>
+  );
+}
+
+function Mensagem({ titulo, texto, acao, onAcao }) {
+  return (
+    <>
+      <View style={styles.topo}>
+        <Etiqueta />
+      </View>
+      <View>
+        <Text style={styles.data}>{titulo}</Text>
+        <Text style={styles.local}>{texto}</Text>
+      </View>
+      <View style={styles.botoes}>
+        <BotaoCard titulo={acao} onPress={onAcao} cheio />
+      </View>
+    </>
+  );
+}
+
+function Etiqueta() {
+  return (
+    <View style={styles.etiqueta}>
+      <Text style={styles.etiquetaTexto}>Próxima consulta</Text>
+    </View>
+  );
+}
+
+function BotaoCard({ titulo, onPress, cheio = false }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [
+        styles.botao,
+        cheio ? styles.botaoCheio : styles.botaoContorno,
+        pressed && styles.pressionado,
+      ]}
+    >
+      <Text style={[styles.botaoTexto, cheio && styles.botaoTextoCheio]}>{titulo}</Text>
+    </Pressable>
+  );
+}
 
 const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    backgroundColor: "#FFFFFF",
-    gap: 16,
-  },
-
-  saudacao: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-  },
-  avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: "#5B9CFF",
-  },
-  saudacaoTextos: {
-    flex: 1,
-  },
-  ola: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#2B3AB0",
-  },
-  subtitulo: {
-    fontSize: 14,
-    color: "#111111",
-    marginTop: 2,
-  },
-
+  flex: { flex: 1 },
+  // Sombra e recorte em Views separadas, para o overflow não cortar a sombra.
+  sombra: { borderRadius: 24, boxShadow: sombras.forte },
   card: {
-    backgroundColor: "#2B3AB0",
+    minHeight: 220,
+    padding: 20,
+    gap: 14,
     borderRadius: 24,
-    padding: 16,
-    gap: 16,
+    overflow: 'hidden',
+    justifyContent: 'space-between',
   },
-  cardTopo: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    gap: 12,
+  centro: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+
+  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  etiqueta: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
   },
-  infos: {
-    flex: 1,
-    paddingTop: 8,
-  },
-  proxima: {
-    fontSize: 13,
-    color: "#D6DBF5",
-    marginBottom: 6,
-  },
+  etiquetaTexto: { fontFamily: fontes.semibold, fontSize: 12, color: cores.branco },
+  quando: { fontFamily: fontes.semibold, fontSize: 12, color: cores.branco },
+
   data: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: "#FFFFFF",
-    marginBottom: 10,
-  },
-  medico: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#FFFFFF",
-  },
-  especialidade: {
-    fontSize: 14,
-    color: "#D6DBF5",
-    marginTop: 4,
-  },
-  foto: {
-    width: 100,
-    height: 120,
-    borderRadius: 4,
-    backgroundColor: "#E5E7EB",
-  },
-  fotoPlaceholder: {
-    alignItems: "center",
-    justifyContent: "center",
+    fontFamily: fontes.extrabold,
+    fontSize: 23,
+    letterSpacing: -0.4,
+    color: cores.branco,
   },
 
-  localRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
+  medico: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  iniciais: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
   },
-  ponto: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: "#FFFFFF",
-  },
-  local: {
-    fontSize: 14,
-    color: "#FFFFFF",
-  },
+  iniciaisTexto: { fontFamily: fontes.bold, fontSize: 15, color: cores.branco },
+  nome: { fontFamily: fontes.bold, fontSize: 15, color: cores.branco },
+  local: { fontFamily: fontes.media, fontSize: 13, color: '#E3E7FF' },
 
-  botoes: {
-    flexDirection: "row",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 6,
-    padding: 0,
-    overflow: "hidden",
-  },
+  botoes: { flexDirection: 'row', gap: 10 },
   botao: {
     flex: 1,
-    paddingVertical: 12,
-    alignItems: "center",
-    justifyContent: "center",
+    minHeight: 46,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  botaoDetalhes: {
-    backgroundColor: "#CBD5E5",
-    borderRadius: 6,
-    margin: 4,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  textoDetalhes: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#2B3AB0",
-  },
-  textoReagendar: {
-    fontSize: 14,
-    color: "#2B3AB0",
-  },
+  botaoCheio: { backgroundColor: cores.branco },
+  botaoContorno: { borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.35)' },
+  botaoTexto: { fontFamily: fontes.bold, fontSize: 14, color: cores.branco },
+  botaoTextoCheio: { color: cores.titulo },
+  pressionado: { opacity: 0.8 },
 });
