@@ -173,7 +173,9 @@ emulador Android/iOS.
 > O Expo Go exige login: rode `npx expo login` no computador e entre com a **mesma conta**
 > no app Expo Go do celular.
 >
-> Não use o navegador (`w`): o `expo-secure-store`, que guarda o token, não funciona na web.
+> Para testar no navegador, pressione `w` ou rode `npm run web`. Com as APIs rodando no mesmo
+> computador, use `localhost` para as portas 3000 e 3001. Na web, entre com e-mail e senha.
+> A sessão fica em memória e atualizar a página exige um novo login.
 
 ## Autenticação e sessão
 

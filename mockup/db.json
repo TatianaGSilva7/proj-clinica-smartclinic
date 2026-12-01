@@ -17,6 +17,14 @@
       "medicoId": "6",
       "dataHora": "2026-10-12T10:30:00",
       "status": "Confirmada"
+    },
+    {
+      "usuarioId": 2,
+      "medicoId": "rafael-costa",
+      "dataHora": "2026-12-02T16:30:00",
+      "status": "Confirmada",
+      "lembreteUmaHora": true,
+      "id": "zfAe9ALPhGk"
     }
   ],
   "medicos": [

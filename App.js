@@ -1,4 +1,5 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { MedicosScreen } from './src/domains/medicos/screens/MedicosScreen';
@@ -19,7 +20,10 @@ export default function App() {
   // confere o cofre ao abrir e manda para o Login se não houver sessão.
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="LoginBiometrico" screenOptions={{ headerShown: false }}>
+      <Stack.Navigator
+        initialRouteName={Platform.OS === 'web' ? 'Login' : 'LoginBiometrico'}
+        screenOptions={{ headerShown: false }}
+      >
         <Stack.Screen name="LoginBiometrico" component={LoginBiometrico} />
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="Home" component={Home} />
