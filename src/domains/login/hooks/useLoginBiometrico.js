@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import * as LocalAuthentication from 'expo-local-authentication';
-import { obterToken } from '../../../api/sessao';
+import { obterToken, obterUsuario } from '../../../api/sessao';
+import { primeiroNome } from '../../../utils/nome';
 
 // A biometria NÃO autentica na API da clínica: ela só destranca, no próprio
 // aparelho, o token que o login com e-mail e senha já guardou no cofre.
@@ -11,6 +12,7 @@ const CANCELAMENTOS = ['user_cancel', 'system_cancel', 'app_cancel'];
 
 export function useLoginBiometrico(navigation) {
   const [verificando, setVerificando] = useState(true);
+  const [nome, setNome] = useState('');
   const [podeUsarBiometria, setPodeUsarBiometria] = useState(false);
   const [motivoIndisponivel, setMotivoIndisponivel] = useState(null);
   const [autenticando, setAutenticando] = useState(false);
@@ -22,10 +24,11 @@ export function useLoginBiometrico(navigation) {
     async function verificar() {
       // Falha ao consultar o sensor é tratada como "sem biometria": o link de
       // e-mail e senha continua na tela e ninguém fica trancado para fora.
-      const [temSensor, temBiometria, token] = await Promise.all([
+      const [temSensor, temBiometria, token, usuario] = await Promise.all([
         LocalAuthentication.hasHardwareAsync().catch(() => false),
         LocalAuthentication.isEnrolledAsync().catch(() => false),
         obterToken(),
+        obterUsuario(),
       ]);
       if (!ativo) return;
 
@@ -35,6 +38,7 @@ export function useLoginBiometrico(navigation) {
         return;
       }
 
+      setNome(primeiroNome(usuario?.nome));
       if (!temSensor) {
         setMotivoIndisponivel('Este aparelho não tem sensor de biometria.');
       } else if (!temBiometria) {
@@ -85,6 +89,7 @@ export function useLoginBiometrico(navigation) {
 
   return {
     verificando,
+    nome,
     podeUsarBiometria,
     motivoIndisponivel,
     autenticando,
