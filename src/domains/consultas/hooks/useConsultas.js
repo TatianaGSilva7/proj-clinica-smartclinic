@@ -46,5 +46,5 @@ export function useConsultas() {
         };
     }, [consultas]);
 
-    return { consultas, proxima, recentes, carregando, erro };
+    return { consultas, proxima, recentes, carregando, erro, buscarConsultas };
 }

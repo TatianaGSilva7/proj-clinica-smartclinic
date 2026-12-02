@@ -12,6 +12,7 @@ const CANCELAMENTOS = ['user_cancel', 'system_cancel', 'app_cancel'];
 
 export function useLoginBiometrico(navigation) {
   const [verificando, setVerificando] = useState(true);
+  const [nome, setNome] = useState('');
   const [podeUsarBiometria, setPodeUsarBiometria] = useState(false);
   const [motivoIndisponivel, setMotivoIndisponivel] = useState(null);
   const [autenticando, setAutenticando] = useState(false);
@@ -38,6 +39,7 @@ export function useLoginBiometrico(navigation) {
         return;
       }
 
+      setNome(primeiroNome(usuario?.nome));
       if (!temSensor) {
         setMotivoIndisponivel('Este aparelho não tem sensor de biometria.');
       } else if (!temBiometria) {
@@ -88,6 +90,7 @@ export function useLoginBiometrico(navigation) {
 
   return {
     verificando,
+    nome,
     podeUsarBiometria,
     motivoIndisponivel,
     autenticando,

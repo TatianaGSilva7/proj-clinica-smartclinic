@@ -4,6 +4,7 @@ import { geocodificar } from '../../../api/geocoding';
 // Endereço da clínica. Ainda não existe na API, então fica aqui até existir.
 export const CLINICA = {
     nome: 'Smart Clinic - Unidade Centro',
+    unidade: 'Unidade Centro',
     logradouro: 'Rua Cândido Padim',
     numero: '25',
     bairro: 'Vila Prado',

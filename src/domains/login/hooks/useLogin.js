@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { login } from '../services/authService';
+import { estaLogado } from '../../../api/sessao';
 
-export function useLogin(onLoginSuccess) {
+export function useLogin(onLoginSuccess, onUsarBiometria) {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [entrando, setEntrando] = useState(false);
@@ -31,5 +32,18 @@ export function useLogin(onLoginSuccess) {
     }
   };
 
-  return { email, setEmail, senha, setSenha, entrando, erro, entrar };
+  // A biometria só destranca uma sessão já salva. Sem token não há o que
+  // destrancar: avisamos aqui em vez de ir à outra tela e voltar sem explicação.
+  const entrarComBiometria = async () => {
+    if (await estaLogado()) {
+      onUsarBiometria?.();
+      return;
+    }
+    Alert.alert(
+      'Nenhuma sessão salva',
+      'Entre com e-mail e senha neste aparelho. Depois disso, a biometria libera o acesso.'
+    );
+  };
+
+  return { email, setEmail, senha, setSenha, entrando, erro, entrar, entrarComBiometria };
 }

@@ -2,17 +2,24 @@ import React from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+  Pressable,
+  ScrollView,
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Plus, Fingerprint } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Fingerprint, Info } from 'lucide-react-native';
+import { Botao } from '../../../components/Botao';
+import { Gradiente } from '../../../components/Gradiente';
+import { LogoSimbolo } from '../../../components/Logo';
+import { cores, fontes, sombras } from '../../../theme/tema';
 import { useLoginBiometrico } from '../hooks/useLoginBiometrico';
 
 export function LoginBiometrico({ navigation }) {
+  const { top, bottom } = useSafeAreaInsets();
   const {
     verificando,
+    nome,
     podeUsarBiometria,
     motivoIndisponivel,
     autenticando,
@@ -25,157 +32,211 @@ export function LoginBiometrico({ navigation }) {
   if (verificando) {
     return (
       <View style={styles.centro}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color={cores.primaria} />
       </View>
     );
   }
 
+  const bloqueado = !podeUsarBiometria || autenticando;
+
+  let instrucao = 'Toque no sensor para continuar';
+  if (!podeUsarBiometria) instrucao = 'Biometria indisponível';
+  else if (autenticando) instrucao = 'Aguardando...';
+
   return (
-    <SafeAreaView style={styles.container}>
-      {/* Cabeçalho da marca */}
-      <View style={styles.header}>
-        <View style={styles.iconeMarca}>
-          <Plus size={32} color="white" />
-        </View>
-        <View style={styles.headerTextos}>
-          <Text style={styles.nomeMarca}>SmartClinic</Text>
-          <Text style={styles.slogan}>Sua saúde, organizada em um só lugar.</Text>
-        </View>
-      </View>
+    <View style={styles.tela}>
+      <View style={styles.circuloFundo} />
 
-      <View style={styles.corpo}>
-        <Text style={styles.titulo}>Bem-vindo de volta</Text>
+      <ScrollView
+        contentContainerStyle={[
+          styles.conteudo,
+          { paddingTop: top + 44, paddingBottom: bottom + 28 },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.cabecalho}>
+          <LogoSimbolo />
+          <Text style={styles.titulo} accessibilityRole="header">
+            {nome ? `Olá, ${nome}` : 'Olá'}
+          </Text>
+          <Text style={styles.subtitulo}>
+            Confirme sua digital para liberar{'\n'}a sessão salva neste aparelho.
+          </Text>
+        </View>
 
-        {podeUsarBiometria ? (
-          <>
-            <Text style={styles.descricao}>
-              Confirme sua biometria para liberar a sessão salva neste aparelho.
+        <View style={styles.areaSensor}>
+          <View style={styles.anelExterno}>
+            <View style={styles.anelInterno}>
+              <Pressable
+                onPress={autenticar}
+                disabled={bloqueado}
+                accessibilityRole="button"
+                accessibilityLabel="Usar biometria"
+                accessibilityState={{ disabled: bloqueado }}
+                style={({ pressed }) => [
+                  styles.sensor,
+                  pressed && styles.pressionado,
+                  !podeUsarBiometria && styles.desabilitado,
+                ]}
+              >
+                <View style={styles.sensorFundo}>
+                  <Gradiente />
+                  {/* Dentro de uma View para ficar por cima do gradiente absoluto. */}
+                  <View>
+                    <Fingerprint size={44} color={cores.branco} strokeWidth={2} />
+                  </View>
+                </View>
+              </Pressable>
+            </View>
+          </View>
+          <Text style={styles.instrucao}>{instrucao}</Text>
+        </View>
+
+        <View style={styles.acoes}>
+          {erro && <Text style={styles.erro} accessibilityRole="alert">{erro}</Text>}
+
+          <View style={styles.aviso}>
+            <View style={styles.avisoIcone}>
+              <Info size={20} color={cores.primaria} />
+            </View>
+            <Text style={styles.avisoTexto}>
+              {podeUsarBiometria ? (
+                <>
+                  <Text style={styles.avisoDestaque}>Sem biometria cadastrada? </Text>
+                  Entre com e-mail e senha e cadastre-a depois, nas configurações do aparelho.
+                </>
+              ) : (
+                motivoIndisponivel
+              )}
             </Text>
-            <TouchableOpacity
-              style={[styles.botao, autenticando && styles.botaoDesabilitado]}
-              onPress={autenticar}
-              disabled={autenticando}
-            >
-              <Fingerprint size={22} color="white" />
-              <Text style={styles.textoBotao}>
-                {autenticando ? 'Aguardando...' : 'Entrar com biometria'}
-              </Text>
-            </TouchableOpacity>
-          </>
-        ) : (
-          <Text style={styles.descricao}>{motivoIndisponivel}</Text>
-        )}
+          </View>
 
-        {erro && <Text style={styles.textoErro}>{erro}</Text>}
+          <Botao
+            titulo={autenticando ? 'Aguardando...' : 'Usar biometria'}
+            onPress={autenticar}
+            disabled={bloqueado}
+          />
 
-        {/* Sempre visível: biometria é atalho, nunca requisito. */}
-        <TouchableOpacity onPress={irParaLoginComSenha} hitSlop={10}>
-          <Text style={styles.link}>Entrar com e-mail e senha</Text>
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+          {/* Sempre visível: biometria é atalho, nunca requisito. */}
+          <Pressable onPress={irParaLoginComSenha} hitSlop={10} accessibilityRole="button">
+            <Text style={styles.link}>Entrar com e-mail e senha</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
-// Paleta do SmartClinic (mesma da LoginScreen)
-const cores = {
-  primaria: '#2563EB',
-  primariaClara: '#DBEAFE',
-  marca: 'blue',
-  erro: '#DC2626',
-  textoSuave: '#7e7e7e',
-  fundo: '#ffffff',
-  branco: '#ffffff',
-};
-
 const styles = StyleSheet.create({
-  // ---------- Layout base ----------
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    backgroundColor: cores.fundo,
-  },
+  tela: { flex: 1, backgroundColor: cores.fundo, overflow: 'hidden' },
   centro: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: cores.fundo,
   },
-
-  // ---------- Cabeçalho ----------
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: cores.primariaClara,
-    borderRadius: 12,
-    padding: 16,
-    marginHorizontal: 16,
+  circuloFundo: {
+    position: 'absolute',
+    top: -140,
+    left: -100,
+    width: 340,
+    height: 340,
+    borderRadius: 170,
+    backgroundColor: cores.fundoDestaque,
   },
-  headerTextos: {
-    flex: 1,
-  },
-  iconeMarca: {
-    width: 50,
-    height: 50,
-    backgroundColor: cores.marca,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  nomeMarca: {
-    color: cores.marca,
-    fontSize: 20,
-    fontWeight: '700',
-    fontFamily: 'Nunito_700Bold',
-  },
-  slogan: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: cores.textoSuave,
+  conteudo: {
+    flexGrow: 1,
+    justifyContent: 'space-between',
+    paddingHorizontal: 28,
+    gap: 24,
   },
 
-  // ---------- Corpo ----------
-  corpo: {
-    padding: 20,
-    gap: 16,
-  },
+  cabecalho: { alignItems: 'center' },
   titulo: {
-    fontSize: 20,
-    fontWeight: '700',
-    fontFamily: 'Nunito_700Bold',
-    color: cores.marca,
+    marginTop: 28,
+    fontFamily: fontes.extrabold,
+    fontSize: 28,
+    letterSpacing: -0.6,
+    textAlign: 'center',
+    color: cores.titulo,
   },
-  descricao: {
-    fontSize: 14,
+  subtitulo: {
+    marginTop: 8,
+    fontFamily: fontes.regular,
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: 'center',
     color: cores.textoSuave,
   },
-  botao: {
-    flexDirection: 'row',
-    gap: 8,
-    backgroundColor: cores.primaria,
-    borderRadius: 8,
-    height: 48,
+
+  areaSensor: { alignItems: 'center', gap: 18 },
+  anelExterno: {
+    width: 234,
+    height: 234,
+    borderRadius: 117,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cores.fundoIcone,
+  },
+  anelInterno: {
+    width: 182,
+    height: 182,
+    borderRadius: 91,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#D8E1FD',
+  },
+  // A sombra fica no Pressable e o recorte na View de dentro: juntos na mesma
+  // View, o overflow poderia cortar a sombra.
+  sensor: { borderRadius: 66, boxShadow: sombras.forte },
+  sensorFundo: {
+    width: 132,
+    height: 132,
+    borderRadius: 66,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  botaoDesabilitado: {
-    opacity: 0.6,
-  },
-  textoBotao: {
-    color: cores.branco,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  textoErro: {
-    color: cores.erro,
+  pressionado: { opacity: 0.85 },
+  desabilitado: { opacity: 0.4 },
+  instrucao: { fontFamily: fontes.media, fontSize: 14, color: cores.textoSuave },
+
+  acoes: { gap: 18 },
+  erro: {
+    fontFamily: fontes.semibold,
     fontSize: 13,
-    fontWeight: '600',
-  },
-  link: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: cores.primaria,
     textAlign: 'center',
+    color: cores.erro,
+  },
+  aviso: {
+    flexDirection: 'row',
+    gap: 12,
+    padding: 16,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: cores.borda,
+    backgroundColor: cores.branco,
+  },
+  avisoIcone: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cores.fundoIcone,
+  },
+  avisoTexto: {
+    flex: 1,
+    fontFamily: fontes.regular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: cores.textoSuave,
+  },
+  avisoDestaque: { fontFamily: fontes.bold, color: cores.texto },
+  link: {
+    fontFamily: fontes.semibold,
+    fontSize: 15,
+    textAlign: 'center',
+    color: cores.link,
   },
 });
