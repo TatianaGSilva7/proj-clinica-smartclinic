@@ -1,267 +1,190 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
-  TextInput,
-  TouchableOpacity,
+  Pressable,
   ScrollView,
+  KeyboardAvoidingView,
   StyleSheet,
 } from 'react-native';
-import { Plus, Fingerprint, ShieldCheck } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Fingerprint, Lock, LockOpen, Mail } from 'lucide-react-native';
+import { AUTH_BASE_URL } from '../../../api/config';
+import { Botao } from '../../../components/Botao';
+import { Logo } from '../../../components/Logo';
+import { cores, fontes } from '../../../theme/tema';
+import { emBreve } from '../../../utils/emBreve';
+import { CampoTexto } from '../components/CampoTexto';
 import { useLogin } from '../hooks/useLogin';
 
+// O selo só promete HTTPS quando o endereço configurado realmente usa HTTPS.
+const CONEXAO_SEGURA = AUTH_BASE_URL.startsWith('https://');
+
 export function LoginScreen({ navigation }) {
+  const { top, bottom } = useSafeAreaInsets();
+  const [senhaVisivel, setSenhaVisivel] = useState(false);
+
   // reset em vez de navigate: o Login sai da pilha e o gesto de voltar não retorna a ele.
   const irParaHome = () => navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
-  const { email, setEmail, senha, setSenha, entrando, erro, entrar } = useLogin(irParaHome);
+  // popTo em vez de navigate: volta à biometria já aberta em vez de empilhar outra.
+  const irParaBiometria = () => navigation.popTo('LoginBiometrico');
+
+  const { email, setEmail, senha, setSenha, entrando, erro, entrar, entrarComBiometria } =
+    useLogin(irParaHome, irParaBiometria);
+
+  const IconeConexao = CONEXAO_SEGURA ? Lock : LockOpen;
 
   return (
-    <View style={styles.container}>
-      <ScrollView
-        contentContainerStyle={styles.conteudo}
-        keyboardShouldPersistTaps="handled"
-      >
-        {/* Cabeçalho da marca */}
-        <View style={styles.header}>
-          <View style={styles.iconeMarca}>
-            <Plus size={32} color="white" />
+    <View style={styles.tela}>
+      <View style={[styles.circulo, styles.circuloDireita]} />
+      <View style={[styles.circulo, styles.circuloEsquerda]} />
+
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
+        <ScrollView
+          contentContainerStyle={[
+            styles.conteudo,
+            { paddingTop: top + 36, paddingBottom: bottom + 24 },
+          ]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <Logo />
+
+          <View style={styles.cabecalho}>
+            <Text style={styles.titulo} accessibilityRole="header">Bem-vindo de volta</Text>
+            <Text style={styles.subtitulo}>Entre para ver e agendar suas consultas.</Text>
           </View>
-          <View style={styles.headerTextos}>
-            <Text style={styles.nomeMarca}>SmartClinic</Text>
-            <Text style={styles.slogan}>Sua saúde, organizada em um só lugar.</Text>
+
+          <View style={styles.formulario}>
+            <CampoTexto
+              rotulo="E-mail"
+              Icone={Mail}
+              placeholder="seuemail@exemplo.com"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="email"
+              keyboardType="email-address"
+            />
+            <CampoTexto
+              rotulo="Senha"
+              Icone={Lock}
+              placeholder="Sua senha"
+              value={senha}
+              onChangeText={setSenha}
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="current-password"
+              visivel={senhaVisivel}
+              onAlternarVisivel={() => setSenhaVisivel((v) => !v)}
+            />
+
+            <Pressable
+              style={styles.esqueci}
+              onPress={() => emBreve('A recuperação de senha')}
+              hitSlop={10}
+              accessibilityRole="button"
+            >
+              <Text style={styles.link}>Esqueci minha senha</Text>
+            </Pressable>
+
+            {erro && <Text style={styles.erro} accessibilityRole="alert">{erro}</Text>}
+
+            <Botao
+              titulo={entrando ? 'Entrando...' : 'Entrar'}
+              onPress={entrar}
+              disabled={entrando}
+            />
           </View>
-        </View>
 
-        {/* Formulário */}
-        <View style={styles.formulario}>
-          <Text style={styles.titulo}>Entrar</Text>
+          <View style={styles.divisor}>
+            <View style={styles.divisorLinha} />
+            <Text style={styles.divisorTexto}>ou</Text>
+            <View style={styles.divisorLinha} />
+          </View>
 
-          <TextInput
-            style={styles.input}
-            placeholder="E-mail"
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Senha"
-            value={senha}
-            onChangeText={setSenha}
-            autoCapitalize="none"
-            secureTextEntry
-          />
-
-          {erro && <Text style={styles.textoErro}>{erro}</Text>}
-
-          <TouchableOpacity
-            style={[styles.botao, entrando && styles.botaoDesabilitado]}
-            onPress={entrar}
+          <Botao
+            titulo="Entrar com biometria"
+            variante="contorno"
+            Icone={Fingerprint}
+            onPress={entrarComBiometria}
             disabled={entrando}
-          >
-            <Text style={styles.textoBotao}>{entrando ? 'Entrando...' : 'Entrar'}</Text>
-          </TouchableOpacity>
-        </View>
+          />
 
-        {/* Outras opções de acesso (somente visual, sem ação ligada) */}
-        <View style={styles.opcoes}>
-          <View style={styles.blocoSuperior}>
-            <View style={styles.divisor}>
-              <View style={styles.divisorLinha} />
-              <Text style={styles.divisorTexto}>Ou entre com</Text>
-              <View style={styles.divisorLinha} />
+          <View style={styles.rodape}>
+            <View style={styles.linha}>
+              <Text style={styles.rodapeTexto}>Ainda não tem conta?</Text>
+              <Pressable
+                onPress={() => emBreve('A criação de conta')}
+                hitSlop={10}
+                accessibilityRole="button"
+              >
+                <Text style={[styles.link, styles.linkRodape]}>Criar conta</Text>
+              </Pressable>
             </View>
-            <View style={styles.botaoBiometria}>
-              <Fingerprint size={20} color="black" />
-              <Text>Biometria</Text>
-            </View>
-          </View>
-
-          <View style={styles.cardSeguranca}>
-            <ShieldCheck size={40} color="green" />
-            <View style={styles.cardTextos}>
-              <Text style={styles.cardTitulo}>Seus dados estão protegidos</Text>
-              <Text style={styles.cardDescricao}>
-                Utilizamos criptografia e autenticação para garantir a sua privacidade.
+            <View style={styles.linha}>
+              <IconeConexao size={14} color={cores.textoSuave} />
+              <Text style={styles.conexao}>
+                {CONEXAO_SEGURA ? 'Conexão protegida por HTTPS' : 'Ambiente de teste, sem HTTPS'}
               </Text>
             </View>
           </View>
-
-          <View style={styles.cadastro}>
-            <Text>Ainda não tem uma conta?</Text>
-            <Text style={styles.cadastroLink}>Cadastre-se</Text>
-          </View>
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
 
-// Paleta do SmartClinic (mesma das telas separadas)
-const cores = {
-  primaria: '#2563EB',
-  primariaClara: '#DBEAFE',
-  marca: 'blue',
-  sucesso: 'green',
-  erro: '#DC2626',
-  textoSuave: '#7e7e7e',
-  borda: '#d4d4d4',
-  cinzaBotao: '#dddbdb',
-  fundo: '#ffffff',
-  branco: '#ffffff',
-};
-
 const styles = StyleSheet.create({
-  // ---------- Layout base ----------
-  container: {
-    flex: 1,
-    backgroundColor: cores.fundo,
+  tela: { flex: 1, backgroundColor: cores.fundo, overflow: 'hidden' },
+  flex: { flex: 1 },
+  circulo: { position: 'absolute' },
+  circuloDireita: {
+    top: -118,
+    right: -110,
+    width: 320,
+    height: 320,
+    borderRadius: 160,
+    backgroundColor: cores.fundoDestaque,
   },
+  circuloEsquerda: {
+    top: 140,
+    left: -90,
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    backgroundColor: cores.fundoDestaqueSuave,
+  },
+  conteudo: { flexGrow: 1, paddingHorizontal: 24 },
 
-  // Centraliza verticalmente todo o conteúdo (cabeçalho, formulário e opções)
-  conteudo: {
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-
-  // ---------- Cabeçalho ----------
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: cores.primariaClara,
-    borderRadius: 12,
-    padding: 16,
-    marginHorizontal: 16,
-  },
-  headerTextos: {
-    flex: 1, // permite o slogan quebrar linha em vez de estourar a tela
-  },
-  iconeMarca: {
-    width: 50,
-    height: 50,
-    backgroundColor: cores.marca,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  nomeMarca: {
-    color: cores.marca,
-    fontSize: 20,
-    fontWeight: '700',
-    fontFamily: 'Nunito_700Bold',
-  },
-  slogan: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: cores.textoSuave,
-  },
-
-  // ---------- Formulário ----------
-  formulario: {
-    padding: 20,
-    gap: 12,
-  },
+  cabecalho: { marginTop: 36, gap: 6 },
   titulo: {
-    fontSize: 20,
-    fontWeight: '700',
-    fontFamily: 'Nunito_700Bold',
-    color: cores.marca,
+    fontFamily: fontes.extrabold,
+    fontSize: 28,
+    letterSpacing: -0.6,
+    color: cores.titulo,
   },
-  input: {
-    height: 48,
-    borderWidth: 1,
-    borderColor: cores.borda,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    fontSize: 14,
-    backgroundColor: cores.fundo,
-  },
-  textoErro: {
-    color: cores.erro,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  botao: {
-    backgroundColor: cores.primaria,
-    borderRadius: 8,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  botaoDesabilitado: {
-    opacity: 0.6,
-  },
-  textoBotao: {
-    color: cores.branco,
-    fontSize: 16,
-    fontWeight: '700',
-  },
+  subtitulo: { fontFamily: fontes.regular, fontSize: 15, color: cores.textoSuave },
 
-  // ---------- Opções de acesso ----------
-  opcoes: {
-    padding: 16,
-    gap: 20,
-  },
-  blocoSuperior: {
-    alignItems: 'center',
-    gap: 12,
-  },
-  divisor: {
+  formulario: { marginTop: 24, gap: 16 },
+  esqueci: { alignSelf: 'flex-end' },
+  link: { fontFamily: fontes.semibold, fontSize: 13, color: cores.link },
+  erro: { fontFamily: fontes.semibold, fontSize: 13, color: cores.erro },
+
+  divisor: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 20 },
+  divisorLinha: { flex: 1, height: 1, backgroundColor: cores.borda },
+  divisorTexto: { fontFamily: fontes.media, fontSize: 12, color: cores.textoSuave },
+
+  rodape: { marginTop: 'auto', paddingTop: 32, gap: 12 },
+  linha: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 8,
-    width: '100%',
-  },
-  divisorLinha: {
-    flex: 1,
-    height: 1,
-    backgroundColor: cores.borda,
-  },
-  divisorTexto: {
-    fontSize: 12,
-    color: cores.textoSuave,
-  },
-  botaoBiometria: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    padding: 10,
-    backgroundColor: cores.cinzaBotao,
-    borderRadius: 10,
-  },
-  cardSeguranca: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    gap: 10,
-    padding: 10,
-    borderWidth: 1,
-    borderRadius: 10,
-    borderColor: cores.sucesso,
-  },
-  cardTextos: {
-    flex: 1,
-  },
-  cardTitulo: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: cores.sucesso,
-  },
-  cardDescricao: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: cores.textoSuave,
-  },
-  cadastro: {
-    flexDirection: 'row',
     justifyContent: 'center',
-    gap: 5,
+    gap: 6,
   },
-  cadastroLink: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: cores.primaria,
-  },
+  rodapeTexto: { fontFamily: fontes.regular, fontSize: 14, color: cores.textoSuave },
+  linkRodape: { fontFamily: fontes.bold, fontSize: 14 },
+  conexao: { fontFamily: fontes.regular, fontSize: 12, color: cores.textoSuave },
 });

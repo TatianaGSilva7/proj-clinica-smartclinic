@@ -1,78 +1,61 @@
-import React from "react";
+import React from 'react';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { Activity, FileCheck, MapPin } from 'lucide-react-native';
+import { cores, fontes, sombras } from '../../../theme/tema';
 
-import { View, Text, Pressable, StyleSheet } from "react-native";
-import {
-    CalendarDays,
-    FileCheck,
-    MapPin,
-    MessagesSquare,
-} from "lucide-react-native";
+export function AcoesRapidas({ onExames, onComoChegar, onSinaisVitais }) {
+  const acoes = [
+    { chave: 'exames', rotulo: 'Meus\nexames', Icone: FileCheck, onPress: onExames },
+    { chave: 'chegar', rotulo: 'Como\nchegar', Icone: MapPin, onPress: onComoChegar },
+    { chave: 'sinais', rotulo: 'Sinais\nvitais', Icone: Activity, onPress: onSinaisVitais },
+  ];
 
-export function AcoesRapias({
-    onSchedule,
-    onExams,
-    onUnits,
-    onChat,
-}) {
-
-    const actions = [
-        { key: "exams", label: "Meus\nexames", Icon: FileCheck, onPress: onExams },
-        { key: "units", label: "Unidades\npróximas", Icon: MapPin, onPress: onUnits },
-        { key: "chat", label: "Falar com a\nclínica", Icon: MessagesSquare, onPress: onChat },
-    ];
-
-    return (
-        <View style={styles.container}>
-            <Text style={styles.title}>Ações rápidas</Text>
-            <View style={styles.row}>
-                {actions.map(({ key, label, Icon, onPress }) => (
-                    <Pressable
-                        key={key}
-                        onPress={onPress}
-                        accessibilityRole="button"
-                        accessibilityLabel={label.replace("\n", " ")}
-                        style={({ pressed }) => [styles.item, pressed && styles.pressed]}
-                    >
-                        <Icon size={40} color="#2563EB" strokeWidth={1.5} />
-                        <Text style={styles.label}>{label}</Text>
-                    </Pressable>
-                ))}
-            </View>
-        </View>
-    )
+  return (
+    <View style={styles.linha}>
+      {acoes.map(({ chave, rotulo, Icone, onPress }) => (
+        <Pressable
+          key={chave}
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={rotulo.replace('\n', ' ')}
+          style={({ pressed }) => [styles.card, pressed && styles.pressionado]}
+        >
+          <View style={styles.icone}>
+            <Icone size={20} color={cores.primaria} />
+          </View>
+          <Text style={styles.rotulo}>{rotulo}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
 }
 
-
 const styles = StyleSheet.create({
-    container: {
-        paddingHorizontal: 20,
-        paddingVertical: 20,
-        backgroundColor: "#FFFFFF",
-    },
-    title: {
-        fontSize: 18,
-        fontWeight: "700",
-        color: "#111111",
-        marginBottom: 20,
-    },
-    row: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "flex-start",
-    },
-    item: {
-        flex: 1,
-        alignItems: "center",
-        gap: 10,
-    },
-    pressed: {
-        opacity: 0.6,
-    },
-    label: {
-        fontSize: 13,
-        lineHeight: 17,
-        textAlign: "center",
-        color: "#111111",
-        // fontFamily: "Inter_400Regular",
-    },
+  linha: { flexDirection: 'row', gap: 10 },
+  card: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    paddingHorizontal: 8,
+    borderRadius: 18,
+    backgroundColor: cores.branco,
+    boxShadow: sombras.suave,
+  },
+  icone: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cores.fundoIcone,
+  },
+  rotulo: {
+    fontFamily: fontes.semibold,
+    fontSize: 13,
+    lineHeight: 17,
+    textAlign: 'center',
+    color: cores.texto,
+  },
+  pressionado: { opacity: 0.7 },
 });

@@ -1,130 +1,87 @@
-import React from "react";
-import { useState, useMemo } from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
-import Svg, { Path } from "react-native-svg";
-import { HeartPulse, Brain, ShieldPlus } from "lucide-react-native";
-import { MedicosListagem } from "../../medicos/components/MedicosListagem";
-import { useMedicos } from "../../medicos/hooks/useMedicos";
-
-
-
-function Stomach({ size = 24, color = "#111111", strokeWidth = 2 }) {
-
-    return (
-        <Svg
-            width={size}
-            height={size}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke={color}
-            strokeWidth={strokeWidth}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
-            <Path d="M8 2.5h3.5V7c0 1.7 1 2.5 2.7 2.5H16c3 0 5 2.2 5 5.3 0 3.7-3 6.7-7.3 6.7C8.5 21.5 4.5 18 4.5 13.5c0-2 1-3.2 2.2-4.2C7.600 8.600 8 7.800 8 6.500V2.500Z" />
-            <Path d="M11.500 4.500H14" />
-        </Svg>
-    );
-}
+import React, { useMemo, useState } from 'react';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { Brain, CirclePlus, Droplet, Heart } from 'lucide-react-native';
+import { cores, fontes, sombras } from '../../../theme/tema';
+import { MedicosListagem } from '../../medicos/components/MedicosListagem';
 
 const ESPECIALIDADES = [
-    { key: "cardio", label: "Cardiologia", valor: "Cardiologista", Icon: HeartPulse },
-    { key: "neuro", label: "Neurologia", valor: "Neurologista", Icon: Brain },
-    { key: "gastro", label: "Gastro.", valor: "Gastroenterologista", Icon: Stomach },
-    { key: "clinico", label: "Clínico\nGeral", valor: "Clínico Geral", Icon: ShieldPlus },
+  { chave: 'cardio', rotulo: 'Cardiologia', valor: 'Cardiologista', Icone: Heart },
+  { chave: 'neuro', rotulo: 'Neurologia', valor: 'Neurologista', Icone: Brain },
+  { chave: 'gastro', rotulo: 'Gastro', valor: 'Gastroenterologista', Icone: Droplet },
+  { chave: 'clinico', rotulo: 'Clínico geral', valor: 'Clínico Geral', Icone: CirclePlus },
 ];
 
-const normalizar = (texto = "") =>
-    texto.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+const TODAS = 'todas';
 
-export function Especialidades({ onVerTodas, onSelecionar }) {
-    const { medicos } = useMedicos();
-    const [especialidade, setEspecialidade] = useState(null);
-    const medicosFiltrados = useMemo(() => {
-        if (!especialidade) return medicos;
-        const alvo = normalizar(especialidade);
-        return medicos.filter((med) => normalizar(med.especialidade) === alvo);
-    }, [medicos, especialidade]);
+const normalizar = (texto) =>
+  (texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 
-    const selecionar = (valor) => {
-        if (onSelecionar) {
-            onSelecionar(valor);
-            return;
-        }
-        // clicar de novo no mesmo ícone desmarca o filtro
-        const novo = especialidade === valor ? null : valor;
-        setEspecialidade(novo);
-    };
+export function Especialidades({ medicos }) {
+  // null = lista fechada; TODAS = sem filtro; senão, o valor da especialidade.
+  const [filtro, setFiltro] = useState(null);
 
-    return (
-        <View style={styles.container}>
-            <Text style={styles.title}>Agendar Consultas</Text>
-            <View style={styles.row}>
-                {ESPECIALIDADES.map(({ key, label, valor, Icon }) => {
-                    const ativo = especialidade === valor;
-                    return (
-                        <Pressable
-                            key={key}
-                            onPress={() => selecionar(valor)}
-                            accessibilityRole="button"
-                            accessibilityState={{ selected: ativo }}
-                            accessibilityLabel={label.replace("\n", " ")}
-                            style={({ pressed }) => [styles.item, pressed && styles.pressed]}
-                        >
-                            <Icon size={40} color={ativo ? "#2F6BFF" : "#111111"} strokeWidth={1.5} />
-                            <Text style={[styles.label, ativo && { color: "#2F6BFF" }]}>{label}</Text>
-                        </Pressable>
-                    );
-                })}
+  const medicosFiltrados = useMemo(() => {
+    if (!filtro || filtro === TODAS) return medicos;
+    const alvo = normalizar(filtro);
+    return medicos.filter((medico) => normalizar(medico.especialidade) === alvo);
+  }, [medicos, filtro]);
+
+  return (
+    <View style={styles.secao}>
+      <View style={styles.cabecalho}>
+        <Text style={styles.titulo} accessibilityRole="header">Especialidades</Text>
+        <Pressable onPress={() => setFiltro(TODAS)} hitSlop={12} accessibilityRole="button">
+          <Text style={styles.link}>Ver todas</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.linha}>
+        {ESPECIALIDADES.map(({ chave, rotulo, valor, Icone }) => (
+          <Pressable
+            key={chave}
+            onPress={() => setFiltro(valor)}
+            accessibilityRole="button"
+            accessibilityLabel={rotulo}
+            style={({ pressed }) => [styles.item, pressed && styles.pressionado]}
+          >
+            <View style={styles.icone}>
+              <Icone size={22} color={cores.primaria} />
             </View>
-            <MedicosListagem
-                visivel={especialidade !== null}
-                onFechar={() => setEspecialidade(null)}
-                medicos={medicosFiltrados}
-            />
-        </View>
-    );
+            <Text style={styles.rotulo}>{rotulo}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <MedicosListagem
+        visivel={filtro !== null}
+        onFechar={() => setFiltro(null)}
+        medicos={medicosFiltrados}
+      />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        paddingHorizontal: 16,
-        paddingVertical: 14,
-        backgroundColor: "#FFFFFF",
-        gap: 20
-    },
-    header: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: 20,
-    },
-    title: {
-        fontSize: 18,
-        fontWeight: "700",
-        color: "#111111",
-    },
-    link: {
-        fontSize: 14,
-        color: "#2F6BFF",
-    },
-    row: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "flex-start",
-    },
-    item: {
-        flex: 1,
-        alignItems: "center",
-        gap: 10,
-    },
-    pressed: {
-        opacity: 0.6,
-    },
-    label: {
-        fontSize: 13,
-        lineHeight: 17,
-        textAlign: "center",
-        color: "#111111",
-    },
+  secao: { gap: 12 },
+  cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  titulo: { fontFamily: fontes.bold, fontSize: 17, color: cores.texto },
+  link: { fontFamily: fontes.semibold, fontSize: 13, color: cores.link },
+  linha: { flexDirection: 'row', alignItems: 'flex-start' },
+  item: { flex: 1, alignItems: 'center', gap: 8 },
+  icone: {
+    width: 52,
+    height: 52,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cores.branco,
+    boxShadow: sombras.suave,
+  },
+  rotulo: {
+    fontFamily: fontes.media,
+    fontSize: 12,
+    textAlign: 'center',
+    color: cores.textoSuave,
+  },
+  pressionado: { opacity: 0.7 },
 });
