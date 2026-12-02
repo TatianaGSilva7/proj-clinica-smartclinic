@@ -1,20 +1,14 @@
-import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BarraNavegacao } from '../../../components/BarraNavegacao';
-import { cores } from '../../../theme/tema';
-import { emBreve } from '../../../utils/emBreve';
-import { UnidadesProximas } from '../../clinica/components/UnidadesProximas';
-import { useConsultas } from '../../consultas/hooks/useConsultas';
-import { formatarDataHora } from '../../consultas/utils/formatarConsulta';
-import { useEncerrarSessao } from '../../login/hooks/useEncerrarSessao';
-import { useUsuario } from '../../login/hooks/useUsuario';
-import { useMedicos } from '../../medicos/hooks/useMedicos';
-import { AcoesRapidas } from '../components/AcoesRapidas';
-import { AgendarConsulta } from '../components/AgendarConsulta';
-import { CabecalhoHome } from '../components/CabecalhoHome';
-import { Especialidades } from '../components/Especialidades';
-import { ProximaConsulta } from '../components/ProximaConsulta';
+import React, { useState } from "react";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { Especialidades } from "../components/Especialidades";
+import { AcoesRapias } from "../components/AcoesRapidas";
+import { ProximaConsulta } from "../components/ProximaConsulta";
+import { ScrollView } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useConsultas } from "../../consultas/hooks/useConsultas";
+import { UnidadesProximas } from "../../clinica/components/UnidadesProximas";
+import { BarraNavegacao } from "../../../components/BarraNavegacao";
+
 
 export function Home({ navigation }) {
   const { top } = useSafeAreaInsets();
@@ -89,10 +83,27 @@ export function Home({ navigation }) {
         <Especialidades medicos={medicos} />
       </ScrollView>
 
-      <BarraNavegacao ativa="inicio" onSelecionar={(aba) => abas[aba]()} />
-      <UnidadesProximas visivel={verUnidades} onFechar={() => setVerUnidades(false)} />
-    </View>
-  );
+    const { proxima } = useConsultas()
+    const [verUnidades, setVerUnidades] = useState(false);
+
+    return (
+        <SafeAreaView style={{ flex: 1, backgroundColor: "#FFFFFF" }} edges={["top", "left", "right"]}>
+            <ScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={{ paddingBottom: 24 }}
+                showsVerticalScrollIndicator={false}
+            >
+                <ProximaConsulta
+                    onDetalhes={() => navigation.navigate('Consulta', proxima ? { consultaId: proxima.id } : undefined)}
+                    onReagendar={() => navigation.navigate('MinhasConsultas')}
+                />
+                <AcoesRapias onUnits={() => setVerUnidades(true)} />
+                <Especialidades onSelecionar={(especialidade) => navigation.navigate('Agendamento', { especialidade })} />
+            </ScrollView>
+            <BarraNavegacao ativa="Home" />
+            <UnidadesProximas visivel={verUnidades} onFechar={() => setVerUnidades(false)} />
+        </SafeAreaView>
+    );
 }
 
 const styles = StyleSheet.create({

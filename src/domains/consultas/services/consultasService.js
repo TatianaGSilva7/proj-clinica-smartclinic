@@ -24,3 +24,8 @@ export async function criarConsulta(dados) {
   return post('/consultas', dados);
 }
 
+// Cancelar não apaga a consulta: ela continua no histórico ("Anteriores").
+export async function cancelarConsulta(consulta) {
+  return put(`/consultas/${consulta.id}`, { ...consulta, status: 'Cancelada' });
+}
+

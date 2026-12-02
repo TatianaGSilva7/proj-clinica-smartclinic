@@ -1,39 +1,40 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Activity, Calendar, House, User } from 'lucide-react-native';
-import { cores, fontes } from '../theme/tema';
+import { useNavigation } from '@react-navigation/native';
+import { Activity, CalendarDays, House, User } from 'lucide-react-native';
+import { cores } from '../theme/cores';
 
 const ABAS = [
-  { chave: 'inicio', rotulo: 'Início', Icone: House },
-  { chave: 'consultas', rotulo: 'Consultas', Icone: Calendar },
-  { chave: 'saude', rotulo: 'Saúde', Icone: Activity },
-  { chave: 'perfil', rotulo: 'Perfil', Icone: User },
+  { rota: 'Home', rotulo: 'Início', Icone: House },
+  { rota: 'MinhasConsultas', rotulo: 'Consultas', Icone: CalendarDays },
+  { rota: 'SinaisVitais', rotulo: 'Saúde', Icone: Activity },
+  { rota: 'Perfil', rotulo: 'Perfil', Icone: User },
 ];
 
-// Só desenha a barra: quem decide o destino de cada aba é a tela, em onSelecionar.
-export function BarraNavegacao({ ativa, onSelecionar }) {
+// Barra inferior compartilhada pelas telas principais. Feita à mão para não
+// adicionar @react-navigation/bottom-tabs: cada aba é só uma rota do Stack.
+export function BarraNavegacao({ ativa }) {
+  const navigation = useNavigation();
   const { bottom } = useSafeAreaInsets();
 
   return (
-    <View style={[styles.barra, { paddingBottom: Math.max(bottom, 12) }]}>
-      {ABAS.map(({ chave, rotulo, Icone }) => {
-        const selecionada = chave === ativa;
-        const cor = selecionada ? cores.primaria : cores.textoSuave;
+    <View style={[styles.barra, { paddingBottom: Math.max(bottom, 8) }]} accessibilityRole="tablist">
+      {ABAS.map(({ rota, rotulo, Icone }) => {
+        const selecionada = rota === ativa;
         return (
           <Pressable
-            key={chave}
-            onPress={() => !selecionada && onSelecionar(chave)}
+            key={rota}
             accessibilityRole="tab"
+            accessibilityLabel={rotulo}
             accessibilityState={{ selected: selecionada }}
-            style={styles.aba}
+            onPress={() => !selecionada && navigation.navigate(rota)}
+            style={({ pressed }) => [styles.aba, pressed && styles.pressionado]}
           >
-            <View style={[styles.pilula, selecionada && styles.pilulaAtiva]}>
-              <Icone size={22} color={cor} strokeWidth={2} />
+            <View style={[styles.icone, selecionada && styles.iconeAtivo]}>
+              <Icone size={20} color={selecionada ? cores.roxo : cores.textoSecundario} strokeWidth={selecionada ? 2.2 : 1.8} />
             </View>
-            <Text style={[styles.rotulo, { color: cor }, selecionada && styles.rotuloAtivo]}>
-              {rotulo}
-            </Text>
+            <Text style={[styles.rotulo, selecionada && styles.rotuloAtivo]}>{rotulo}</Text>
           </Pressable>
         );
       })}
@@ -42,16 +43,17 @@ export function BarraNavegacao({ ativa, onSelecionar }) {
 }
 
 const styles = StyleSheet.create({
-  barra: { flexDirection: 'row', backgroundColor: cores.branco, paddingTop: 10 },
-  aba: { flex: 1, alignItems: 'center', gap: 4 },
-  pilula: {
-    width: 62,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
+  barra: {
+    flexDirection: 'row',
+    backgroundColor: cores.branco,
+    borderTopWidth: 1,
+    borderTopColor: cores.borda,
+    paddingTop: 6,
   },
-  pilulaAtiva: { backgroundColor: cores.fundoIcone },
-  rotulo: { fontFamily: fontes.media, fontSize: 12 },
-  rotuloAtivo: { fontFamily: fontes.semibold },
+  aba: { flex: 1, alignItems: 'center', gap: 2, minHeight: 48, justifyContent: 'center' },
+  pressionado: { opacity: 0.6 },
+  icone: { width: 44, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  iconeAtivo: { backgroundColor: cores.roxoClaro },
+  rotulo: { fontSize: 11, color: cores.textoSecundario },
+  rotuloAtivo: { color: cores.roxo, fontWeight: '700' },
 });

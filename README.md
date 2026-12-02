@@ -75,6 +75,10 @@ alguns destes itens.
 | Login biométrico | Tela inicial do app. Confere sensor, biometria cadastrada e token no cofre; com os três, libera a sessão salva pela digital. A biometria não autentica na API: só destranca o token já guardado. Link **Entrar com e-mail e senha** sempre visível. | Home (digital confirmada), Login (sem sessão ou pelo link) |
 | Login | E-mail e senha; envia `POST /login` e guarda o token no armazenamento seguro. | Home |
 | Médicos | Listagem de médicos e formulário de cadastro/edição/exclusão (CRUD). Botão **Sair** no cabeçalho. Tela inicial quando já há sessão. | Login (ao sair ou quando a sessão expira) |
+| Minhas consultas | Abas **Próximas** e **Anteriores** com as consultas do usuário, selo de status e cancelamento (com confirmação). Botão **+** abre o agendamento. | Detalhes da consulta, Agendamento |
+| Detalhes da consulta | Médico, data, hora e unidade; prévia do trajeto com distância e tempo estimados pelo GPS; **Abrir rota** no app de mapas; **Reagendar** e **Cancelar consulta**. | Sinais vitais, Agendamento, Minhas consultas |
+| Sinais vitais | Busca e conecta o aparelho Bluetooth (simulado por padrão), mostra frequência cardíaca ao vivo, oxigênio, temperatura e pressão, e importa para o prontuário (`POST /sinais-vitais`). Inserção manual como alternativa. | Tela anterior |
+| Perfil | Foto pela câmera ou galeria, dados pessoais, preferências (login por biometria, lembretes, sincronização) e **Sair da conta**. | Login (ao sair) |
 | Splash *(planejada)* | [a preencher] | Menu |
 | Menu *(planejada)* | [a preencher] | Médicos, Pacientes, Consultas |
 | [adicionar novas telas conforme implementadas] | | |
@@ -249,9 +253,9 @@ um, quando a permissão é pedida e o que acontece se o usuário negar:
 
 | Recurso | Quando é solicitado | Comportamento se negado |
 |---|---|---|
-| Câmera | [a preencher — Aula 1] | [a preencher] |
-| Biometria | [a preencher — Aula 6] | [a preencher] |
-| Localização (GPS) | [a preencher — Aula 6] | [a preencher] |
+| Câmera | Ao tocar em **Tirar foto** no Perfil | Aviso explicando como liberar; a galeria continua disponível |
+| Biometria | Ao abrir o app com sessão salva, ou ao ligar **Login por biometria** no Perfil | Entra com e-mail e senha |
+| Localização (GPS) | Ao abrir **Detalhes da consulta** | Some só a distância/tempo; endereço e **Abrir rota** continuam funcionando |
 | Bluetooth | [a preencher — Aula 7] | [a preencher] |
 | Notificações | [a preencher — Aulas 8-9] | [a preencher] |
 
