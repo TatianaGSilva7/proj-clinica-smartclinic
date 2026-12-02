@@ -7,11 +7,12 @@ import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useConsultas } from "../../consultas/hooks/useConsultas";
 import { UnidadesProximas } from "../../clinica/components/UnidadesProximas";
+import { BarraNavegacao } from "../../../components/BarraNavegacao";
 
 
 export function Home({ navigation }) {
 
-    const { consultas } = useConsultas()
+    const { proxima } = useConsultas()
     const [verUnidades, setVerUnidades] = useState(false);
 
     return (
@@ -21,10 +22,14 @@ export function Home({ navigation }) {
                 contentContainerStyle={{ paddingBottom: 24 }}
                 showsVerticalScrollIndicator={false}
             >
-                <ProximaConsulta onDetalhes={() => navigation.navigate('Consulta')} />
+                <ProximaConsulta
+                    onDetalhes={() => navigation.navigate('Consulta', proxima ? { consultaId: proxima.id } : undefined)}
+                    onReagendar={() => navigation.navigate('MinhasConsultas')}
+                />
                 <AcoesRapias onUnits={() => setVerUnidades(true)} />
                 <Especialidades onSelecionar={(especialidade) => navigation.navigate('Agendamento', { especialidade })} />
             </ScrollView>
+            <BarraNavegacao ativa="Home" />
             <UnidadesProximas visivel={verUnidades} onFechar={() => setVerUnidades(false)} />
         </SafeAreaView>
     );

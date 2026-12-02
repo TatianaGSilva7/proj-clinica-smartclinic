@@ -24,6 +24,31 @@ export function urlMapaClinica(localizacao) {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(busca)}`;
 }
 
+// Rota até a clínica: sem origin, o app de mapas usa a posição atual do aparelho.
+export function urlRotaClinica(localizacao) {
+    const destino = localizacao
+        ? `${localizacao.latitude},${localizacao.longitude}`
+        : ENDERECO_CLINICA;
+    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}`;
+}
+
+// Distância em linha reta (fórmula de Haversine), em km.
+export function distanciaKm(origem, destino) {
+    const rad = (graus) => (graus * Math.PI) / 180;
+    const dLat = rad(destino.latitude - origem.latitude);
+    const dLon = rad(destino.longitude - origem.longitude);
+    const a = Math.sin(dLat / 2) ** 2
+        + Math.cos(rad(origem.latitude)) * Math.cos(rad(destino.latitude)) * Math.sin(dLon / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+// Estimativa simples de carro em área urbana: as ruas somam ~30% à linha reta
+// e a velocidade média fica perto de 25 km/h. Não substitui o app de mapas.
+export function estimarTrajeto(km) {
+    const kmRuas = km * 1.3;
+    return { km: kmRuas, minutos: Math.max(1, Math.round((kmRuas / 25) * 60)) };
+}
+
 const CHAVE_CACHE = 'clinica.localizacao';
 
 // O endereço da clínica não muda: geocodificar uma vez e reaproveitar

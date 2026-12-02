@@ -94,6 +94,14 @@ function criarServicoBleSimulado() {
       });
     },
 
+    // Oxigenação, temperatura e pressão (simulados). O perfil BLE de frequência
+    // cardíaca (0x180D) não traz esses valores: no modo real eles vêm nulos.
+    lerOutrosSinais: async () => ({
+      oxigenacao: 96 + Math.floor(Math.random() * 4),
+      temperatura: Math.round((36.2 + Math.random() * 0.6) * 10) / 10,
+      pressao: { sistolica: 115 + Math.floor(Math.random() * 10), diastolica: 75 + Math.floor(Math.random() * 8) },
+    }),
+
     desconectar: () => {
       if (intervaloMonitoramento) {
         clearInterval(intervaloMonitoramento);
@@ -166,6 +174,8 @@ function criarServicoBleReal() {
         return null;
       }
     },
+
+    lerOutrosSinais: async () => null,
 
     desconectar: async () => {
       if (subscricaoMonitoramento) {

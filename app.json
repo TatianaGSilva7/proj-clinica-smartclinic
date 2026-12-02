@@ -30,7 +30,20 @@
           "faceIDPermission": "Permitir que o SmartClinic use o Face ID para liberar sua sessão."
         }
       ],
-      "react-native-ble-plx"
+      "react-native-ble-plx",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Permitir que o SmartClinic use a câmera para tirar sua foto de perfil.",
+          "photosPermission": "Permitir que o SmartClinic acesse suas fotos para escolher a foto de perfil."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Permitir que o SmartClinic use sua localização para calcular a distância até a clínica."
+        }
+      ]
     ]
   }
 }
