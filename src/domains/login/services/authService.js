@@ -28,6 +28,15 @@ export async function login(email, senha) {
   return dados.usuario; // { id, nome, perfil }
 }
 
+export async function buscarPerfil() {
+  const token = await obterToken();
+  const resposta = await fetch(`${AUTH_BASE_URL}/perfil`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!resposta.ok) throw new Error(`Erro HTTP ${resposta.status}`);
+  return resposta.json();
+}
+
 // =======================================================================
 // LOGOUT — apaga o token do cofre (a navegação fica por conta da tela)
 // =======================================================================

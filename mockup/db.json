@@ -17,9 +17,31 @@
       "medicoId": "6",
       "dataHora": "2026-10-12T10:30:00",
       "status": "Confirmada"
+    },
+    {
+      "usuarioId": 2,
+      "medicoId": "rafael-costa",
+      "dataHora": "2026-12-02T16:30:00",
+      "status": "Confirmada",
+      "lembreteUmaHora": true,
+      "id": "zfAe9ALPhGk"
     }
   ],
   "medicos": [
+    {
+      "id": "rafael-costa",
+      "nome": "Dr. Rafael A. Costa",
+      "especialidade": "Cardiologista",
+      "crm": "12345/SP",
+      "unidade": "Unidade Centro · Sala 204"
+    },
+    {
+      "id": "helena-prado",
+      "nome": "Dra. Helena Prado",
+      "especialidade": "Cardiologista",
+      "crm": "67890/SP",
+      "unidade": "Unidade Centro · Sala 205"
+    },
     {
       "id": "4",
       "nome": "Beatriz Souza",
@@ -115,28 +137,28 @@
   "horarios": [
     {
       "id": "1",
-      "medicoId": 1,
+      "medicoId": "rafael-costa",
       "diaSemana": "Segunda-feira",
       "horaInicio": "08:00",
       "horaFim": "12:00"
     },
     {
       "id": "2",
-      "medicoId": 1,
+      "medicoId": "rafael-costa",
       "diaSemana": "Quarta-feira",
       "horaInicio": "14:00",
       "horaFim": "18:00"
     },
     {
       "id": "3",
-      "medicoId": 2,
+      "medicoId": "5",
       "diaSemana": "Terça-feira",
       "horaInicio": "09:00",
       "horaFim": "13:00"
     },
     {
       "id": "4",
-      "medicoId": 3,
+      "medicoId": "helena-prado",
       "diaSemana": "Quinta-feira",
       "horaInicio": "13:00",
       "horaFim": "17:00"

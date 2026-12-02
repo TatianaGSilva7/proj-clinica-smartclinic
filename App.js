@@ -10,6 +10,7 @@ import { BotaoSair } from './src/domains/login/components/BotaoSair';
 import { Home } from './src/domains/home/screen/Home';
 import { ConsultaScreen } from './src/domains/consultas/screen/ConsultaScreen';
 import { SinaisVitaisScreen } from './src/domains/consultas/screen/SinaisVitais';
+import { AgendamentoScreen } from './src/domains/consultas/screen/AgendamentoScreen';
 
 const Stack = createStackNavigator();
 
@@ -24,7 +25,10 @@ export default function App() {
   // confere o cofre ao abrir e manda para o Login se não houver sessão.
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="LoginBiometrico" screenOptions={{ headerShown: false }}>
+      <Stack.Navigator
+        initialRouteName={Platform.OS === 'web' ? 'Login' : 'LoginBiometrico'}
+        screenOptions={{ headerShown: false }}
+      >
         <Stack.Screen name="LoginBiometrico" component={LoginBiometrico} />
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="Home" component={Home} />
@@ -34,6 +38,7 @@ export default function App() {
           options={{ headerShown: true, title: 'Médicos', headerRight: () => <BotaoSair /> }}
         />
         <Stack.Screen name="Consulta" component={ConsultaScreen} />
+        <Stack.Screen name="Agendamento" component={AgendamentoScreen} />
         <Stack.Screen name="SinaisVitais" component={SinaisVitaisScreen} />
       </Stack.Navigator>
     </NavigationContainer>
