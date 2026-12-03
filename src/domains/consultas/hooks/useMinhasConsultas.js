@@ -5,6 +5,7 @@ import { cancelarLembrete, sincronizarLembretes } from '../../../services/lembre
 import { useEncerrarSessao } from '../../login/hooks/useEncerrarSessao';
 import { buscarMedicos } from '../../medicos/services/medicosService';
 import { buscarConsultas, cancelarConsulta } from '../services/consultasService';
+import { avisarPorSms } from '../services/smsConsulta';
 import { idUsuarioLogado } from '../utils/consultasDoUsuario';
 import { estaCancelada } from '../utils/formatacao';
 
@@ -73,6 +74,7 @@ export function useMinhasConsultas() {
       const { medico, ...semMedico } = consulta;
       const atualizada = await cancelarConsulta(semMedico);
       await cancelarLembrete(consulta.id);
+      avisarPorSms('cancelamento', consulta, medico?.nome); // sem await: não segura a lista
       setDados((atual) => ({
         ...atual,
         consultas: atual.consultas.map((c) => (c.id === atualizada.id ? atualizada : c)),

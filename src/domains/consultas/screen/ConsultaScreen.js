@@ -13,6 +13,7 @@ import { useEncerrarSessao } from '../../login/hooks/useEncerrarSessao';
 import { buscarMedicos } from '../../medicos/services/medicosService';
 import { SeloStatus } from '../components/SeloStatus';
 import { buscarConsultaPorId, buscarConsultas, cancelarConsulta } from '../services/consultasService';
+import { avisarPorSms } from '../services/smsConsulta';
 import { especialidadeDe, iniciaisDe, partesData, tipoStatus } from '../utils/formatacao';
 import { idUsuarioLogado, proximaDoUsuario } from '../utils/consultasDoUsuario';
 
@@ -66,6 +67,7 @@ export function ConsultaScreen({ navigation, route }) {
     try {
       setConsulta(await cancelarConsulta(consulta));
       await cancelarLembrete(consulta.id);
+      avisarPorSms('cancelamento', consulta, medico?.nome); // sem await: não segura a tela
     } catch (e) {
       if (e instanceof SessaoExpirada) return encerrarSessao('Sessão expirada');
       avisar('Não foi possível cancelar', 'Verifique sua conexão e tente novamente.');
