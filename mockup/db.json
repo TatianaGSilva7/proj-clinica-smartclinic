@@ -5,7 +5,7 @@
       "usuarioId": 3,
       "medicoId": "joao-oliveira",
       "dataHora": "2026-12-08T09:00:00",
-      "status": "Confirmada",
+      "status": "Cancelada",
       "lembreteUmaHora": true
     },
     {
@@ -36,6 +36,38 @@
       "status": "Confirmada",
       "lembreteUmaHora": true,
       "id": "zfAe9ALPhGk"
+    },
+    {
+      "id": "deaf",
+      "usuarioId": 1,
+      "medicoId": "joao-oliveira",
+      "dataHora": "2026-12-08T08:00:00",
+      "status": "Confirmada",
+      "lembreteUmaHora": true
+    },
+    {
+      "id": "3947",
+      "usuarioId": 3,
+      "medicoId": "joao-oliveira",
+      "dataHora": "2026-12-08T08:30:00",
+      "status": "Cancelada",
+      "lembreteUmaHora": true
+    },
+    {
+      "id": "172a",
+      "usuarioId": 3,
+      "medicoId": "rafael-costa",
+      "dataHora": "2026-12-07T08:00:00",
+      "status": "Confirmada",
+      "lembreteUmaHora": true
+    },
+    {
+      "id": "f896",
+      "usuarioId": 3,
+      "medicoId": "joao-oliveira",
+      "dataHora": "2026-12-08T08:30:00",
+      "status": "Confirmada",
+      "lembreteUmaHora": true
     }
   ],
   "medicos": [

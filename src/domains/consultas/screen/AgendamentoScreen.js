@@ -7,7 +7,7 @@ import { atualizarConsulta, buscarConsultas, buscarHorarios, cancelarConsulta, c
 import { estaCancelada } from '../utils/formatacao';
 import { idUsuarioLogado } from '../utils/consultasDoUsuario';
 import { agendarLembrete, cancelarLembrete } from '../../../services/lembretes';
-import { avisarPorSms, textoSms } from '../services/smsConsulta';
+import { descreverEnvioSms, pedirEnvioPeloServidor } from '../../../services/sms';
 
 const roxo = '#3430AD';
 const especialidades = {
@@ -52,13 +52,6 @@ function ocupado(consultas, medicoId, dataHora) {
     && new Date(consulta.dataHora).getTime() === new Date(dataHora).getTime());
 }
 
-function situacaoSms(sms) {
-  if (!sms || sms.enviando) return 'Enviando SMS...';
-  if (sms.enviado) return `Enviado para ${sms.para}.`;
-  if (sms.motivo === 'sem-telefone') return 'Nenhum telefone cadastrado na sua conta: o SMS não foi enviado.';
-  return 'Não foi possível enviar o SMS agora. Sua consulta continua confirmada.';
-}
-
 function Identificacao({ medico, ativo = true }) {
   const iniciais = medico.nome.trim().split(/\s+/).filter((parte) => !parte.endsWith('.'));
   const sigla = (iniciais[0]?.[0] ?? '') + (iniciais.length > 1 ? iniciais.at(-1)[0] : '');
@@ -98,7 +91,7 @@ export function AgendamentoScreen({ navigation, route }) {
   const [salvando, setSalvando] = useState(false);
   const [confirmada, setConfirmada] = useState(null);
   const [verConsultas, setVerConsultas] = useState(false);
-  const [sms, setSms] = useState(null); // resultado do SMS de confirmação
+  const [sms, setSms] = useState(null); // { tipo, resultado } do SMS de confirmação/reagendamento
 
   const [dias] = useState(() => Array.from({ length: 7 }, (_, indice) => {
     const data = new Date();
@@ -176,9 +169,10 @@ export function AgendamentoScreen({ navigation, route }) {
       setConfirmada(consulta);
       await aplicarLembrete(consulta);
       // SMS por último e sem travar: falhar no envio não desfaz o agendamento.
+      // O app só pede; o texto e o número quem decide é o servidor.
       const tipoSms = reagendada ? 'reagendamento' : 'confirmacao';
-      setSms({ tipo: tipoSms, enviando: true });
-      setSms({ tipo: tipoSms, ...(await avisarPorSms(tipoSms, consulta, medico.nome)) });
+      setSms({ tipo: tipoSms, resultado: null });
+      setSms({ tipo: tipoSms, resultado: await pedirEnvioPeloServidor(consulta.id, tipoSms) });
     } catch {
       setErro('Não foi possível confirmar a consulta. Tente novamente.');
     } finally {
@@ -256,9 +250,15 @@ export function AgendamentoScreen({ navigation, route }) {
                 )}
               </View>
               <View style={styles.cartao}>
-                <View style={styles.linha}><MessageSquare size={17} color="#087A62" /><Text style={styles.smsTitulo}>SMS de confirmação</Text></View>
-                <Text style={styles.sms}>{textoSms(sms?.tipo ?? 'confirmacao', confirmada, medico.nome)}</Text>
-                <Text style={styles.secundario} accessibilityLiveRegion="polite">{situacaoSms(sms)}</Text>
+                <View style={styles.linha}><MessageSquare size={17} color="#087A62" />
+                  <Text style={styles.smsTitulo}>SMS de {sms?.tipo === 'reagendamento' ? 'reagendamento' : 'confirmação'}</Text>
+                </View>
+                {/* O texto exibido é o que o servidor montou e mandou ao gateway. */}
+                {!!sms?.resultado?.texto && <Text style={styles.sms}>{sms.resultado.texto}</Text>}
+                <Text style={styles.secundario} accessibilityLiveRegion="polite">
+                  {descreverEnvioSms(sms?.tipo ?? 'confirmacao', sms?.resultado)}
+                  {sms?.resultado && !sms.resultado.enfileirado ? ' Sua consulta continua confirmada.' : ''}
+                </Text>
               </View>
               <View style={[styles.cartao, styles.linha]}>
                 <Bell size={19} color={roxo} />

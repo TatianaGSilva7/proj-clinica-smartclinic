@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Bluetooth, CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, Navigation } from 'lucide-react-native';
+import { Bluetooth, CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, MessageSquare, Navigation } from 'lucide-react-native';
 import { SessaoExpirada } from '../../../api/http';
 import { avisar, confirmar } from '../../../components/confirmar';
 import { cores, sombra } from '../../../theme/cores';
@@ -13,7 +13,7 @@ import { useEncerrarSessao } from '../../login/hooks/useEncerrarSessao';
 import { buscarMedicos } from '../../medicos/services/medicosService';
 import { SeloStatus } from '../components/SeloStatus';
 import { buscarConsultaPorId, buscarConsultas, cancelarConsulta } from '../services/consultasService';
-import { avisarPorSms } from '../services/smsConsulta';
+import { descreverEnvioSms, pedirEnvioPeloServidor } from '../../../services/sms';
 import { especialidadeDe, iniciaisDe, partesData, tipoStatus } from '../utils/formatacao';
 import { idUsuarioLogado, proximaDoUsuario } from '../utils/consultasDoUsuario';
 
@@ -36,6 +36,8 @@ export function ConsultaScreen({ navigation, route }) {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(null);
   const [cancelando, setCancelando] = useState(false);
+  // undefined = nenhum SMS pedido; null = pedindo; objeto = resposta do servidor.
+  const [smsCancelamento, setSmsCancelamento] = useState(undefined);
   const { clinica, trajeto, carregando: localizando, aviso } = useDistanciaClinica();
 
   const carregar = useCallback(async () => {
@@ -67,7 +69,9 @@ export function ConsultaScreen({ navigation, route }) {
     try {
       setConsulta(await cancelarConsulta(consulta));
       await cancelarLembrete(consulta.id);
-      avisarPorSms('cancelamento', consulta, medico?.nome); // sem await: não segura a tela
+      // Sem await: o cancelamento já terminou; o cartão do SMS se atualiza sozinho.
+      setSmsCancelamento(null);
+      pedirEnvioPeloServidor(consulta.id, 'cancelamento').then(setSmsCancelamento);
     } catch (e) {
       if (e instanceof SessaoExpirada) return encerrarSessao('Sessão expirada');
       avisar('Não foi possível cancelar', 'Verifique sua conexão e tente novamente.');
@@ -155,6 +159,19 @@ export function ConsultaScreen({ navigation, route }) {
                 </View>
               </View>
             </View>
+
+            {smsCancelamento !== undefined && (
+              <View style={[styles.cartao, sombra]}>
+                <View style={styles.linha}>
+                  <MessageSquare size={17} color={cores.roxo} />
+                  <Text style={styles.negrito}>SMS de cancelamento</Text>
+                </View>
+                {!!smsCancelamento?.texto && <Text style={styles.texto}>{smsCancelamento.texto}</Text>}
+                <Text style={styles.secundario} accessibilityLiveRegion="polite">
+                  {descreverEnvioSms('cancelamento', smsCancelamento)}
+                </Text>
+              </View>
+            )}
 
             {ativa && (
               <Pressable

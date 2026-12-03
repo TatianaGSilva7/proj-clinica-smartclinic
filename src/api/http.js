@@ -11,7 +11,10 @@ export class SessaoExpirada extends Error {
     }
 }
 
-export async function requisicao(caminho, opcoes = {}) {
+// baseUrl: por padrão, a API de dados (json-server). Rotas da nossa API de
+// autenticação (ex.: pedido de SMS) passam AUTH_BASE_URL e reaproveitam o
+// mesmo token e o mesmo tratamento de 401.
+export async function requisicao(caminho, { baseUrl = BASE_URL, ...opcoes } = {}) {
     const token = await obterToken();
     const temCorpo = opcoes.body !== undefined;
 
@@ -21,7 +24,7 @@ export async function requisicao(caminho, opcoes = {}) {
         ...(token && { Authorization: `Bearer ${token}` })
     };
 
-    const response = await fetch(`${BASE_URL}${caminho}`, {
+    const response = await fetch(`${baseUrl}${caminho}`, {
         ...opcoes,
         headers
     });
@@ -33,7 +36,10 @@ export async function requisicao(caminho, opcoes = {}) {
     }
 
     if (!response.ok) {
-        throw new Error(`Erro: ${response.status}`);
+        // O status vai junto para quem chama decidir a mensagem (ex.: 422, 503).
+        const erro = new Error(`Erro: ${response.status}`);
+        erro.status = response.status;
+        throw erro;
     }
 
     if (response.status === 204) {

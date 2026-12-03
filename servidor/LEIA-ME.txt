@@ -13,6 +13,23 @@ Endpoints:
   POST /login    { email, senha }              -> 200 { token, usuario } | 401
   GET  /medicos  Authorization: Bearer <token> -> 200 [...] | 401
   GET  /perfil   Authorization: Bearer <token> -> 200 {...} | 401
+  POST /consultas/:id/sms  { tipo }  Authorization: Bearer <token>
+       tipo: confirmacao | reagendamento | cancelamento
+       -> 202 { id, status: 'enfileirada', texto, para }
+       |  401 sem token | 403 nao e o dono nem a recepcao
+       |  404 consulta nao existe | 409 tipo nao combina com o status
+       |  422 paciente sem telefone | 502/503 gateway recusou ou fora do ar
+
+Gateway de SMS simulado (Aula 13) - quem chama e a auth-api, nunca o app:
+
+    npm run gateway      (servidor/gateway-sms.js, porta 3002)
+
+  POST /mensagens  { para: '+55...', texto } -> 202 { id, status: 'enfileirada' } | 400
+  GET  /mensagens                            -> historico, total e custo simulado
+  GET  /mensagens/:id                        -> status (vira 'entregue' em 4 s)
+
+A rota de SMS consulta o json-server (porta 3000) para conferir a consulta,
+entao os tres precisam estar no ar.
 
 Usuarios de teste:
   recepcao@clinica.com / clinica123
