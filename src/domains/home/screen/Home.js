@@ -1,14 +1,19 @@
-import React, { useState } from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
-import { Especialidades } from "../components/Especialidades";
-import { AcoesRapias } from "../components/AcoesRapidas";
-import { ProximaConsulta } from "../components/ProximaConsulta";
-import { ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useConsultas } from "../../consultas/hooks/useConsultas";
-import { UnidadesProximas } from "../../clinica/components/UnidadesProximas";
-import { BarraNavegacao } from "../../../components/BarraNavegacao";
-
+import React, { useState } from 'react';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BarraNavegacao } from '../../../components/BarraNavegacao';
+import { cores } from '../../../theme/tema';
+import { emBreve } from '../../../utils/emBreve';
+import { UnidadesProximas } from '../../clinica/components/UnidadesProximas';
+import { useConsultas } from '../../consultas/hooks/useConsultas';
+import { formatarDataHora } from '../../consultas/utils/formatarConsulta';
+import { useUsuario } from '../../login/hooks/useUsuario';
+import { useMedicos } from '../../medicos/hooks/useMedicos';
+import { AcoesRapidas } from '../components/AcoesRapidas';
+import { AgendarConsulta } from '../components/AgendarConsulta';
+import { CabecalhoHome } from '../components/CabecalhoHome';
+import { Especialidades } from '../components/Especialidades';
+import { ProximaConsulta } from '../components/ProximaConsulta';
 
 export function Home({ navigation }) {
   const { top } = useSafeAreaInsets();
@@ -16,13 +21,12 @@ export function Home({ navigation }) {
   const { proxima, carregando, erro, buscarConsultas } = useConsultas();
   // Os médicos vêm daqui e descem para os componentes: uma busca só por tela.
   const { medicos } = useMedicos();
-  const encerrarSessao = useEncerrarSessao();
   const [verUnidades, setVerUnidades] = useState(false);
 
   // String() nos dois lados: o json-server mistura id numérico e textual.
   const medico = proxima && medicos.find((m) => String(m.id) === String(proxima.medicoId));
 
-  const agendar = () => emBreve('O agendamento de consultas');
+  const agendar = () => navigation.navigate('Agendamento');
 
   const abrirSinaisVitais = () => {
     // A leitura é salva junto da consulta: sem consulta, ficaria órfã no prontuário.
@@ -37,20 +41,6 @@ export function Home({ navigation }) {
     Alert.alert('Avisos', proxima
       ? `Próxima consulta: ${formatarDataHora(proxima.dataHora)}`
       : 'Nenhum aviso por enquanto.');
-  };
-
-  // Enquanto não há tela de perfil, a aba oferece ao menos a saída da conta.
-  const abrirPerfil = () => {
-    Alert.alert(usuario?.nome ?? 'Perfil', 'A tela de perfil ainda não está disponível.', [
-      { text: 'Fechar', style: 'cancel' },
-      { text: 'Sair da conta', style: 'destructive', onPress: () => encerrarSessao() },
-    ]);
-  };
-
-  const abas = {
-    consultas: () => emBreve('A lista de consultas'),
-    saude: abrirSinaisVitais,
-    perfil: abrirPerfil,
   };
 
   return (
@@ -70,7 +60,7 @@ export function Home({ navigation }) {
           carregando={carregando}
           erro={erro}
           onDetalhes={() => navigation.navigate('Consulta', { consultaId: proxima.id })}
-          onReagendar={() => emBreve('O reagendamento')}
+          onReagendar={() => navigation.navigate('Agendamento', { especialidade: medico?.especialidade, medicoId: medico?.id, consultaOriginalId: proxima?.id })}
           onAgendar={agendar}
           onTentarNovamente={buscarConsultas}
         />
@@ -83,27 +73,10 @@ export function Home({ navigation }) {
         <Especialidades medicos={medicos} />
       </ScrollView>
 
-    const { proxima } = useConsultas()
-    const [verUnidades, setVerUnidades] = useState(false);
-
-    return (
-        <SafeAreaView style={{ flex: 1, backgroundColor: "#FFFFFF" }} edges={["top", "left", "right"]}>
-            <ScrollView
-                style={{ flex: 1 }}
-                contentContainerStyle={{ paddingBottom: 24 }}
-                showsVerticalScrollIndicator={false}
-            >
-                <ProximaConsulta
-                    onDetalhes={() => navigation.navigate('Consulta', proxima ? { consultaId: proxima.id } : undefined)}
-                    onReagendar={() => navigation.navigate('MinhasConsultas')}
-                />
-                <AcoesRapias onUnits={() => setVerUnidades(true)} />
-                <Especialidades onSelecionar={(especialidade) => navigation.navigate('Agendamento', { especialidade })} />
-            </ScrollView>
-            <BarraNavegacao ativa="Home" />
-            <UnidadesProximas visivel={verUnidades} onFechar={() => setVerUnidades(false)} />
-        </SafeAreaView>
-    );
+      <BarraNavegacao ativa="Home" />
+      <UnidadesProximas visivel={verUnidades} onFechar={() => setVerUnidades(false)} />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({

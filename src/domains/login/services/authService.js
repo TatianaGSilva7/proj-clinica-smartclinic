@@ -1,5 +1,5 @@
 import { AUTH_BASE_URL } from '../../../api/config';
-import { salvarToken, salvarUsuario, limparToken } from '../../../api/sessao';
+import { salvarToken, salvarUsuario, limparToken, obterToken } from '../../../api/sessao';
 
 // =======================================================================
 // LOGIN — POST /login e guarda o token no cofre

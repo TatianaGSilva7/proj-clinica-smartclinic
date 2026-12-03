@@ -2,9 +2,9 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { SessaoExpirada } from '../../../api/http';
 import { useEncerrarSessao } from '../../login/hooks/useEncerrarSessao';
-import { buscarPerfil } from '../../login/services/authService';
 import { buscarMedicos } from '../../medicos/services/medicosService';
 import { buscarConsultas, cancelarConsulta } from '../services/consultasService';
+import { idUsuarioLogado } from '../utils/consultasDoUsuario';
 import { estaCancelada } from '../utils/formatacao';
 
 // Consultas do usuário logado, já com o médico de cada uma e separadas em
@@ -21,12 +21,12 @@ export function useMinhasConsultas() {
     setCarregando(true);
     setErro(null);
     try {
-      const [consultas, medicos, perfil] = await Promise.all([
+      const [consultas, medicos, usuarioId] = await Promise.all([
         buscarConsultas(),
         buscarMedicos(),
-        buscarPerfil().catch(() => null),
+        idUsuarioLogado(),
       ]);
-      setDados({ consultas, medicos, perfil });
+      setDados({ consultas, medicos, usuarioId });
     } catch (e) {
       if (e instanceof SessaoExpirada) {
         encerrarSessao('Sessão expirada');
@@ -45,8 +45,9 @@ export function useMinhasConsultas() {
     if (!dados) return { proximas: [], anteriores: [] };
     const agora = new Date();
     const doUsuario = dados.consultas
-      // Consultas antigas do mock não têm usuarioId: mostramos para não sumirem.
-      .filter((c) => !c.usuarioId || !dados.perfil || String(c.usuarioId) === String(dados.perfil.id))
+      // Só as do usuário logado. Sem saber quem é, ou sem usuarioId na consulta,
+      // não mostramos: a lista não pode exibir consulta de outro paciente.
+      .filter((c) => dados.usuarioId != null && c.usuarioId != null && String(c.usuarioId) === String(dados.usuarioId))
       .map((c) => ({ ...c, medico: dados.medicos.find((m) => String(m.id) === String(c.medicoId)) ?? null }));
 
     const futuras = doUsuario
