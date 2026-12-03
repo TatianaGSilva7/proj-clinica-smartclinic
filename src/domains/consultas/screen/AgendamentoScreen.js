@@ -7,6 +7,7 @@ import { atualizarConsulta, buscarConsultas, buscarHorarios, cancelarConsulta, c
 import { estaCancelada } from '../utils/formatacao';
 import { idUsuarioLogado } from '../utils/consultasDoUsuario';
 import { agendarLembrete, cancelarLembrete } from '../../../services/lembretes';
+import { avisarPorSms, textoSms } from '../services/smsConsulta';
 
 const roxo = '#3430AD';
 const especialidades = {
@@ -51,6 +52,13 @@ function ocupado(consultas, medicoId, dataHora) {
     && new Date(consulta.dataHora).getTime() === new Date(dataHora).getTime());
 }
 
+function situacaoSms(sms) {
+  if (!sms || sms.enviando) return 'Enviando SMS...';
+  if (sms.enviado) return `Enviado para ${sms.para}.`;
+  if (sms.motivo === 'sem-telefone') return 'Nenhum telefone cadastrado na sua conta: o SMS não foi enviado.';
+  return 'Não foi possível enviar o SMS agora. Sua consulta continua confirmada.';
+}
+
 function Identificacao({ medico, ativo = true }) {
   const iniciais = medico.nome.trim().split(/\s+/).filter((parte) => !parte.endsWith('.'));
   const sigla = (iniciais[0]?.[0] ?? '') + (iniciais.length > 1 ? iniciais.at(-1)[0] : '');
@@ -90,6 +98,8 @@ export function AgendamentoScreen({ navigation, route }) {
   const [salvando, setSalvando] = useState(false);
   const [confirmada, setConfirmada] = useState(null);
   const [verConsultas, setVerConsultas] = useState(false);
+  const [sms, setSms] = useState(null); // resultado do SMS de confirmação
+
   const [dias] = useState(() => Array.from({ length: 7 }, (_, indice) => {
     const data = new Date();
     data.setDate(data.getDate() + indice);
@@ -145,6 +155,7 @@ export function AgendamentoScreen({ navigation, route }) {
         usuarioId, medicoId: medico.id, dataHora, status: 'Confirmada', lembreteUmaHora: true,
       });
       let atualizadas = [...consultas, consulta];
+      let reagendada = false;
 
       // Reagendamento: cancela a antiga só DEPOIS de a nova existir. Se algo falhar,
       // o pior caso é o paciente ficar com duas (e ser avisado), nunca com nenhuma.
@@ -154,6 +165,7 @@ export function AgendamentoScreen({ navigation, route }) {
         try {
           const cancelada = await cancelarConsulta(original);
           atualizadas = atualizadas.map((c) => (c.id === cancelada.id ? cancelada : c));
+          reagendada = true;
           await cancelarLembrete(original.id);
         } catch {
           setErro('Nova consulta confirmada, mas não foi possível cancelar a anterior. Cancele-a em Minhas consultas.');
@@ -163,6 +175,10 @@ export function AgendamentoScreen({ navigation, route }) {
       setDados((atual) => ({ ...atual, consultas: atualizadas }));
       setConfirmada(consulta);
       await aplicarLembrete(consulta);
+      // SMS por último e sem travar: falhar no envio não desfaz o agendamento.
+      const tipoSms = reagendada ? 'reagendamento' : 'confirmacao';
+      setSms({ tipo: tipoSms, enviando: true });
+      setSms({ tipo: tipoSms, ...(await avisarPorSms(tipoSms, consulta, medico.nome)) });
     } catch {
       setErro('Não foi possível confirmar a consulta. Tente novamente.');
     } finally {
@@ -240,8 +256,9 @@ export function AgendamentoScreen({ navigation, route }) {
                 )}
               </View>
               <View style={styles.cartao}>
-                <View style={styles.linha}><MessageSquare size={17} color="#087A62" /><Text style={styles.smsTitulo}>Prévia do SMS</Text></View>
-                <Text style={styles.sms}>SmartClinic: consulta confirmada com {medico.nome} em {dataExibida}, às {horaExibida}.</Text>
+                <View style={styles.linha}><MessageSquare size={17} color="#087A62" /><Text style={styles.smsTitulo}>SMS de confirmação</Text></View>
+                <Text style={styles.sms}>{textoSms(sms?.tipo ?? 'confirmacao', confirmada, medico.nome)}</Text>
+                <Text style={styles.secundario} accessibilityLiveRegion="polite">{situacaoSms(sms)}</Text>
               </View>
               <View style={[styles.cartao, styles.linha]}>
                 <Bell size={19} color={roxo} />

@@ -31,7 +31,8 @@ const USUARIOS = [
   // medicoId liga o login do médico ao cadastro dele em /medicos do json-server
   // (os dois cadastros têm ids próprios). É por ele que a agenda do médico filtra.
   { id: 2, email: 'joao@clinica.com',     senha: 'medico123',  nome: 'Dr. João de Oliveira', perfil: 'medico', medicoId: 'joao-oliveira' },
-  { id: 3, email: 'fernanda@clinica.com', senha: 'paciente123', nome: 'Fernanda Lima', perfil: 'paciente' },
+  // telefone: para onde vão os SMS de confirmação/cancelamento de consulta.
+  { id: 3, email: 'fernanda@clinica.com', senha: 'paciente123', nome: 'Fernanda Lima', perfil: 'paciente', telefone: '(31) 92222-2222' },
 ];
 
 const MEDICOS = [
@@ -70,10 +71,15 @@ function lerCorpo(req) {
   });
 }
 
-// O que o app pode saber do usuário (nunca a senha). medicoId só existe para médicos.
+// O que o app pode saber do usuário (nunca a senha). medicoId só existe para
+// médicos; telefone, para quem tem um cadastrado.
 function dadosPublicos(usuario) {
-  const { id, nome, perfil, medicoId } = usuario;
-  return medicoId ? { id, nome, perfil, medicoId } : { id, nome, perfil };
+  const { id, nome, perfil, medicoId, telefone } = usuario;
+  return {
+    id, nome, perfil,
+    ...(medicoId && { medicoId }),
+    ...(telefone && { telefone }),
+  };
 }
 
 function usuarioDoToken(req) {

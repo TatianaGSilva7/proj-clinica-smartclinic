@@ -8,7 +8,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "mock-api": "npx json-server --watch mockup/db.json --port 3000",
-    "auth-api": "node servidor/auth-api.js"
+    "auth-api": "node servidor/auth-api.js",
+    "sms-api": "node servidor/sms-api.js"
   },
   "dependencies": {
     "@react-navigation/native": "^7.4.1",
