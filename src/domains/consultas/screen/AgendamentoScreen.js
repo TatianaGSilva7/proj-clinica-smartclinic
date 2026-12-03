@@ -3,9 +3,9 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, Vie
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bell, CalendarDays, Check, ChevronLeft, Clock, MapPin, MessageSquare } from 'lucide-react-native';
 import { buscarMedicos } from '../../medicos/services/medicosService';
-import { buscarPerfil } from '../../login/services/authService';
 import { atualizarConsulta, buscarConsultas, buscarHorarios, cancelarConsulta, criarConsulta } from '../services/consultasService';
 import { estaCancelada } from '../utils/formatacao';
+import { idUsuarioLogado } from '../utils/consultasDoUsuario';
 
 const roxo = '#3430AD';
 const especialidades = {
@@ -127,7 +127,13 @@ export function AgendamentoScreen({ navigation, route }) {
     setSalvando(true);
     setErro(null);
     try {
-      const [consultas, perfil] = await Promise.all([buscarConsultas(), buscarPerfil()]);
+      // Usuário salvo no aparelho (com a API de auth como reserva): o agendamento não
+      // pode depender de um /perfil que falha quando o auth-api é reiniciado.
+      const [consultas, usuarioId] = await Promise.all([buscarConsultas(), idUsuarioLogado()]);
+      if (usuarioId == null) {
+        setErro('Não foi possível identificar sua conta. Saia e entre novamente para agendar.');
+        return;
+      }
       if (ocupado(consultas, medico.id, dataHora) || new Date(dataHora) <= new Date()) {
         setDados((atual) => ({ ...atual, consultas }));
         setHora(null);
@@ -135,7 +141,7 @@ export function AgendamentoScreen({ navigation, route }) {
         return;
       }
       const consulta = await criarConsulta({
-        usuarioId: perfil.id, medicoId: medico.id, dataHora, status: 'Confirmada', lembreteUmaHora: true,
+        usuarioId, medicoId: medico.id, dataHora, status: 'Confirmada', lembreteUmaHora: true,
       });
       let atualizadas = [...consultas, consulta];
 
@@ -143,7 +149,7 @@ export function AgendamentoScreen({ navigation, route }) {
       // o pior caso é o paciente ficar com duas (e ser avisado), nunca com nenhuma.
       // Só cancela se ainda estiver ativa e for do mesmo usuário: o id veio pela rota.
       const original = consultaOriginalId && consultas.find((c) => String(c.id) === String(consultaOriginalId));
-      if (original && !estaCancelada(original) && String(original.usuarioId) === String(perfil.id)) {
+      if (original && !estaCancelada(original) && String(original.usuarioId) === String(usuarioId)) {
         try {
           const cancelada = await cancelarConsulta(original);
           atualizadas = atualizadas.map((c) => (c.id === cancelada.id ? cancelada : c));
