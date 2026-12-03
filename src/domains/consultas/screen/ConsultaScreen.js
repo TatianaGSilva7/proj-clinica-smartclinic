@@ -6,7 +6,7 @@ import { SessaoExpirada } from '../../../api/http';
 import { avisar, confirmar } from '../../../components/confirmar';
 import { cores, sombra } from '../../../theme/cores';
 import { cancelarLembrete } from '../../../services/lembretes';
-import { MapaPrevia } from '../../clinica/components/MapaPrevia';
+import { MapaClinica } from '../../clinica/components/MapaClinica';
 import { useDistanciaClinica } from '../../clinica/hooks/useDistanciaClinica';
 import { CLINICA, ENDERECO_CLINICA, urlRotaClinica } from '../../clinica/services/clinicaService';
 import { useEncerrarSessao } from '../../login/hooks/useEncerrarSessao';
@@ -110,7 +110,7 @@ export function ConsultaScreen({ navigation, route }) {
         <>
           <ScrollView contentContainerStyle={styles.conteudo}>
             <View style={[styles.cartao, sombra, styles.semPadding]}>
-              <MapaPrevia />
+              <MapaClinica localizacao={clinica} altura={170} />
               <View style={styles.mapaRodape}>
                 <View style={styles.distancia}>
                   <Navigation size={14} color={cores.roxo} />
