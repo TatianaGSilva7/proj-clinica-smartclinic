@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { lerPreferencias } from '../../../api/preferencias';
 import { BarraNavegacao } from '../../../components/BarraNavegacao';
 import { cores } from '../../../theme/tema';
 import { emBreve } from '../../../utils/emBreve';
@@ -25,6 +27,13 @@ export function Home({ navigation }) {
   // Os médicos vêm daqui e descem para os componentes: uma busca só por tela.
   const { medicos } = useMedicos();
   const [verUnidades, setVerUnidades] = useState(false);
+  const [fotoPerfil, setFotoPerfil] = useState(null);
+
+  // A foto fica nas preferências do aparelho (tela de Perfil). Lida a cada foco:
+  // trocou a foto no Perfil e voltou, o cabeçalho já mostra a nova.
+  useFocusEffect(useCallback(() => {
+    lerPreferencias().then((preferencias) => setFotoPerfil(preferencias.fotoPerfil));
+  }, []));
 
   // A Home é a primeira tela depois do login: daqui em diante a agenda passa a
   // ser sincronizada em segundo plano (desligada de novo ao sair da conta).
@@ -58,6 +67,7 @@ export function Home({ navigation }) {
       >
         <CabecalhoHome
           nomeCompleto={usuario?.nome}
+          fotoPerfil={fotoPerfil}
           temAviso={Boolean(proxima)}
           onAvisos={abrirAvisos}
         />
