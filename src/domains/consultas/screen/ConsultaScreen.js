@@ -12,16 +12,14 @@ import { useEncerrarSessao } from '../../login/hooks/useEncerrarSessao';
 import { buscarMedicos } from '../../medicos/services/medicosService';
 import { SeloStatus } from '../components/SeloStatus';
 import { buscarConsultaPorId, buscarConsultas, cancelarConsulta } from '../services/consultasService';
-import { especialidadeDe, estaCancelada, iniciaisDe, partesData, tipoStatus } from '../utils/formatacao';
+import { especialidadeDe, iniciaisDe, partesData, tipoStatus } from '../utils/formatacao';
+import { idUsuarioLogado, proximaDoUsuario } from '../utils/consultasDoUsuario';
 
 // Sem consultaId (ex.: atalho da Home), mostramos a próxima consulta ativa.
 async function carregarConsulta(consultaId) {
   if (consultaId) return buscarConsultaPorId(consultaId);
-  const agora = new Date();
-  const futuras = (await buscarConsultas())
-    .filter((c) => new Date(c.dataHora) >= agora && !estaCancelada(c))
-    .sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora));
-  return futuras[0] ?? null;
+  const [consultas, usuarioId] = await Promise.all([buscarConsultas(), idUsuarioLogado()]);
+  return proximaDoUsuario(consultas, usuarioId);
 }
 
 function formatarKm(km) {
@@ -176,7 +174,7 @@ export function ConsultaScreen({ navigation, route }) {
               <Pressable
                 accessibilityRole="button"
                 disabled={cancelando}
-                onPress={() => navigation.navigate('Agendamento', { especialidade: medico?.especialidade })}
+                onPress={() => navigation.navigate('Agendamento', { especialidade: medico?.especialidade, medicoId: medico?.id, consultaOriginalId: consulta.id })}
                 style={({ pressed }) => [styles.botao, styles.botaoSecundario, pressed && styles.pressionado]}
               >
                 <Text style={styles.botaoSecundarioTexto}>Reagendar</Text>

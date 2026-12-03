@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import * as LocalAuthentication from 'expo-local-authentication';
-import { obterToken } from '../../../api/sessao';
+import { obterToken, obterUsuario } from '../../../api/sessao';
 import { lerPreferencias } from '../../../api/preferencias';
+import { primeiroNome } from '../../../utils/nome';
 
 // A biometria NÃO autentica na API da clínica: ela só destranca, no próprio
 // aparelho, o token que o login com e-mail e senha já guardou no cofre.
@@ -24,11 +25,12 @@ export function useLoginBiometrico(navigation) {
     async function verificar() {
       // Falha ao consultar o sensor é tratada como "sem biometria": o link de
       // e-mail e senha continua na tela e ninguém fica trancado para fora.
-      const [temSensor, temBiometria, token, preferencias] = await Promise.all([
+      const [temSensor, temBiometria, token, preferencias, usuario] = await Promise.all([
         LocalAuthentication.hasHardwareAsync().catch(() => false),
         LocalAuthentication.isEnrolledAsync().catch(() => false),
         obterToken(),
         lerPreferencias(),
+        obterUsuario(),
       ]);
       if (!ativo) return;
 

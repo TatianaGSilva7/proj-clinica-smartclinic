@@ -29,6 +29,7 @@ const PORTA = 3001;
 const USUARIOS = [
   { id: 1, email: 'recepcao@clinica.com', senha: 'clinica123', nome: 'Recepção', perfil: 'recepcao' },
   { id: 2, email: 'joao@clinica.com',     senha: 'medico123',  nome: 'Dr. João de Oliveira', perfil: 'medico' },
+  { id: 3, email: 'fernanda@clinica.com', senha: 'paciente123', nome: 'Fernanda Lima', perfil: 'paciente' },
 ];
 
 const MEDICOS = [

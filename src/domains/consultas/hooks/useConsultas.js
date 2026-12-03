@@ -3,9 +3,11 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { SessaoExpirada } from "../../../api/http";
 import { buscarConsultas as buscarConsultasApi  } from "../services/consultasService";
+import { idUsuarioLogado, proximaDoUsuario } from "../utils/consultasDoUsuario";
 
 export function useConsultas() {
     const [consultas, setConsultas] = useState([]);
+    const [usuarioId, setUsuarioId] = useState(null);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState(null);
 
@@ -13,9 +15,9 @@ export function useConsultas() {
         setCarregando(true);
         setErro(null);
         try {
-            const dados = await buscarConsultasApi();
-            console.log(dados)
+            const [dados, id] = await Promise.all([buscarConsultasApi(), idUsuarioLogado()]);
             setConsultas(dados);
+            setUsuarioId(id);
         } catch (e) {
                 console.log("ERRO consultas:", e.name, e.message);
 
@@ -28,7 +30,6 @@ export function useConsultas() {
 
     useEffect(() => {
         buscarConsultas();
-        console.log(consultas)
     }, [buscarConsultas]);
 
     const { proxima, recentes } = useMemo(() => {
@@ -37,14 +38,14 @@ export function useConsultas() {
             (a, b) => new Date(a.dataHora) - new Date(b.dataHora)
         );
 
-        const futuras = ordenadas.filter((c) => new Date(c.dataHora) >= agora);
         const passadas = ordenadas.filter((c) => new Date(c.dataHora) < agora);
 
         return {
-            proxima: futuras[0] ?? null,          
-            recentes: passadas.reverse(),  
+            // Só a do paciente logado e ativa (mesma regra do SinaisVitais e da ConsultaScreen).
+            proxima: proximaDoUsuario(consultas, usuarioId),
+            recentes: passadas.reverse(),
         };
-    }, [consultas]);
+    }, [consultas, usuarioId]);
 
     return { consultas, proxima, recentes, carregando, erro, buscarConsultas };
 }

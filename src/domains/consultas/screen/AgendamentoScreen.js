@@ -4,7 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bell, CalendarDays, Check, ChevronLeft, Clock, MapPin, MessageSquare } from 'lucide-react-native';
 import { buscarMedicos } from '../../medicos/services/medicosService';
 import { buscarPerfil } from '../../login/services/authService';
-import { atualizarConsulta, buscarConsultas, buscarHorarios, criarConsulta } from '../services/consultasService';
+import { atualizarConsulta, buscarConsultas, buscarHorarios, cancelarConsulta, criarConsulta } from '../services/consultasService';
+import { estaCancelada } from '../utils/formatacao';
 
 const roxo = '#3430AD';
 const especialidades = {
@@ -78,7 +79,10 @@ export function AgendamentoScreen({ navigation, route }) {
   const { width } = useWindowDimensions();
   const [especialidade, setEspecialidade] = useState(especialidadeDe(route.params?.especialidade));
   const [dados, setDados] = useState(null);
-  const [medicoId, setMedicoId] = useState(null);
+  // Reagendar chega com o médico da consulta atual já selecionado.
+  const [medicoId, setMedicoId] = useState(route.params?.medicoId ?? null);
+  // Ao reagendar: a consulta que deve ser cancelada depois que a nova for criada.
+  const consultaOriginalId = route.params?.consultaOriginalId;
   const [diaIndice, setDiaIndice] = useState(0);
   const [hora, setHora] = useState(null);
   const [erro, setErro] = useState(null);
@@ -133,7 +137,22 @@ export function AgendamentoScreen({ navigation, route }) {
       const consulta = await criarConsulta({
         usuarioId: perfil.id, medicoId: medico.id, dataHora, status: 'Confirmada', lembreteUmaHora: true,
       });
-      setDados((atual) => ({ ...atual, consultas: [...consultas, consulta] }));
+      let atualizadas = [...consultas, consulta];
+
+      // Reagendamento: cancela a antiga só DEPOIS de a nova existir. Se algo falhar,
+      // o pior caso é o paciente ficar com duas (e ser avisado), nunca com nenhuma.
+      // Só cancela se ainda estiver ativa e for do mesmo usuário: o id veio pela rota.
+      const original = consultaOriginalId && consultas.find((c) => String(c.id) === String(consultaOriginalId));
+      if (original && !estaCancelada(original) && String(original.usuarioId) === String(perfil.id)) {
+        try {
+          const cancelada = await cancelarConsulta(original);
+          atualizadas = atualizadas.map((c) => (c.id === cancelada.id ? cancelada : c));
+        } catch {
+          setErro('Nova consulta confirmada, mas não foi possível cancelar a anterior. Cancele-a em Minhas consultas.');
+        }
+      }
+
+      setDados((atual) => ({ ...atual, consultas: atualizadas }));
       setConfirmada(consulta);
     } catch {
       setErro('Não foi possível confirmar a consulta. Tente novamente.');

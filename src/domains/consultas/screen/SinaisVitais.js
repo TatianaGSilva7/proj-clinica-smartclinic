@@ -10,7 +10,7 @@ import { avisar } from '../../../components/confirmar';
 import { cores, sombra } from '../../../theme/cores';
 import { useEncerrarSessao } from '../../login/hooks/useEncerrarSessao';
 import { buscarConsultas } from '../services/consultasService';
-import { estaCancelada } from '../utils/formatacao';
+import { idUsuarioLogado, proximaDoUsuario } from '../utils/consultasDoUsuario';
 
 const BPM_MAXIMO = 180;
 
@@ -83,11 +83,8 @@ function Campo({ rotulo, ...props }) {
 // Consulta à qual os sinais serão anexados: a da rota ou, vindo da aba Saúde, a próxima ativa.
 async function resolverConsultaId(consultaId) {
   if (consultaId) return consultaId;
-  const agora = new Date();
-  const proxima = (await buscarConsultas())
-    .filter((c) => new Date(c.dataHora) >= agora && !estaCancelada(c))
-    .sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora))[0];
-  return proxima?.id ?? null;
+  const [consultas, usuarioId] = await Promise.all([buscarConsultas(), idUsuarioLogado()]);
+  return proximaDoUsuario(consultas, usuarioId)?.id ?? null;
 }
 
 export function SinaisVitaisScreen({ navigation, route }) {
@@ -225,6 +222,11 @@ export function SinaisVitaisScreen({ navigation, route }) {
     setEnviando(true);
     try {
       const idConsulta = await resolverConsultaId(consultaId);
+      // Sem consulta do próprio paciente, o registro ficaria sem dono: não enviamos.
+      if (!idConsulta) {
+        avisar('Nenhuma consulta agendada', 'Os sinais vitais são anexados a uma consulta. Agende uma para poder enviá-los.');
+        return;
+      }
       await post('/sinais-vitais', {
         consultaId: idConsulta,
         ...sinais,

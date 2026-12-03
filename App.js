@@ -1,4 +1,5 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import { useFonts } from 'expo-font';
 import { arquivosDeFonte } from './src/theme/tema';
 import { NavigationContainer } from '@react-navigation/native';
