@@ -1,11 +1,3 @@
-<!--
-TEMPLATE — cada squad deve copiar este arquivo para a RAIZ do próprio
-repositório do projeto (o app da clínica) e ir preenchendo os campos entre
-colchetes [ ] ao longo do semestre, conforme cada funcionalidade é
-implementada. Não deixe nenhum "[a preencher]" na versão final (Aula 16).
-
--->
-
 # Smart Clinic— Sistema de Agendamento para Clínica Médica
 
 > Projeto integrador da Unidade Curricular **Aplicações Mobile**, construído ao longo de 16 aulas.
@@ -35,8 +27,7 @@ ocorre via HTTPS por lidar com dados sensíveis de pacientes) e integra:
 ## Funcionalidades
 
 Checklist dos entregáveis previstos na Situação de Aprendizagem Desafiadora do Plano de
-Ensino. Marque conforme cada item for implementado pela squad — cada aula do curso avança
-alguns destes itens.
+Ensino.
 
 - [x] Protótipo wireframe das interfaces da aplicação (Figma) 
 - [x] Projeto do aplicativo configurado e versionado no Git 
@@ -54,8 +45,9 @@ alguns destes itens.
 - [x] Identificação dos recursos que dependem de Web Services de terceiros
       (ver [Web Services de terceiros](#web-services-de-terceiros))
 - [x] Notificação local/push como lembrete de consulta agendada (notificação local)
-- [ ] Processamento multithread para tarefas pesadas não travarem a interface
-      (a sincronização roda fora da thread da interface; falta tarefa pesada dedicada)
+- [x] Processamento multithread para tarefas pesadas não travarem a interface
+      (verificação de conflitos da agenda em fatias — ver
+      [Processamento pesado](#processamento-pesado-sem-travar-a-interface))
 - [x] Sincronização da agenda em segundo plano (tarefa/serviço background)
 - [x] Mapa exibindo a localização da clínica dentro do aplicativo
 - [x] Confirmação/cancelamento de consulta enviado por SMS (gateway simulado)
@@ -72,20 +64,18 @@ alguns destes itens.
 
 ## Telas principais
 
-<!-- Documentem cada tela conforme forem construindo, descrevendo função e navegação. -->
-
 | Tela | Funcionalidade | Navega para |
 |---|---|---|
 | Login biométrico | Tela inicial do app. Confere sensor, biometria cadastrada e token no cofre; com os três, libera a sessão salva pela digital. A biometria não autentica na API: só destranca o token já guardado. Link **Entrar com e-mail e senha** sempre visível. | Home (digital confirmada), Login (sem sessão ou pelo link) |
 | Login | E-mail e senha; envia `POST /login` e guarda o token no armazenamento seguro. | Home |
-| Home | Saudação, **Próxima consulta** (do paciente logado, sem canceladas) com **Detalhes** e **Reagendar**, **Agendar nova consulta**, ações rápidas e especialidades. Atalho **Minha agenda** (médico) ou **Cadastros** (recepção). Liga a sincronização em segundo plano. | Detalhes da consulta, Agendamento, Sinais vitais, Unidades próximas, Agenda do médico, Cadastros |
-| Agendamento | Especialidade → médico → dia (7 dias) → horário livre (30 em 30 min, a partir de `/horarios`). Confirma, agenda o lembrete de 1 h antes e envia SMS. No reagendamento, abre com o mesmo médico e cancela a consulta antiga depois de criar a nova. | Home, Minhas consultas |
+| Home | Saudação com a foto do Perfil, **Próxima consulta** (do paciente logado, sem canceladas) com **Detalhes** e **Reagendar**, **Agendar nova consulta**, ações rápidas e especialidades. Atalho **Minha agenda** (médico) ou **Cadastros** (recepção). Liga a sincronização em segundo plano. Tocar na notificação do lembrete abre os Detalhes daquela consulta. | Detalhes da consulta, Agendamento, Sinais vitais, Unidades próximas, Agenda do médico, Cadastros |
+| Agendamento | Especialidade → médico → dia (7 dias) → horário livre (30 em 30 min, a partir de `/horarios`). Confirma, agenda o lembrete de 1 h antes e envia SMS. A confirmação mostra o texto do SMS e o cartão **Lembrar 1 hora antes** com o estado conferido no aparelho ("Lembrete agendado para dd/mm às hh:mm"); com lembretes desligados no Perfil, o interruptor fica desabilitado e aparece **Ir para o Perfil**. No reagendamento, abre com o mesmo médico e cancela a consulta antiga depois de criar a nova. | Home, Minhas consultas |
 | Minhas consultas | Abas **Próximas** e **Anteriores** com as consultas do usuário, selo de status e cancelamento (com confirmação, remoção do lembrete e SMS). Botão **+** abre o agendamento. | Detalhes da consulta, Agendamento |
-| Detalhes da consulta | Médico, data, hora e unidade; **mapa da clínica** (OpenStreetMap) com distância e tempo estimados pelo GPS; **Abrir rota** no app de mapas; **Reagendar** e **Cancelar consulta**. | Sinais vitais, Agendamento, Minhas consultas |
+| Detalhes da consulta | Médico, data, hora e unidade; **mapa da clínica** (OpenStreetMap) com distância e tempo estimados pelo GPS; **Abrir rota** no app de mapas; cartão **Lembrete** com o estado conferido no aparelho; **Reagendar** e **Cancelar consulta** (depois de cancelar, o cartão mostra "Lembrete removido do aparelho" e aparece o SMS de cancelamento). | Sinais vitais, Agendamento, Minhas consultas |
 | Unidades próximas | Endereço e mapa da clínica dentro do app; **Abrir no mapa** externo. | Home |
 | Sinais vitais | Busca e conecta o aparelho Bluetooth (simulado por padrão), mostra frequência cardíaca ao vivo, oxigênio, temperatura e pressão, e importa para o prontuário (`POST /sinais-vitais`) na próxima consulta **do paciente**. Sem consulta, não envia. Inserção manual como alternativa. | Tela anterior |
 | Agenda do médico | Consultas marcadas com o médico logado (`medicoId`), em **Próximas** e **Anteriores**, agrupadas por dia. | Home |
-| Cadastros | Hub da recepção: Médicos, Pacientes, Especialidades e Horários disponíveis. | Médicos, Cadastro |
+| Cadastros | Hub da recepção: Médicos, Pacientes, Especialidades e Horários disponíveis. Cartão **Verificar conflitos da agenda**: procura consultas do mesmo médico com horários sobrepostos, com barra de progresso e **Cancelar**, sem travar a tela. | Médicos, Cadastro |
 | Cadastro | Tela genérica de CRUD (pacientes, especialidades, horários) montada a partir de `src/domains/cadastros/recursos.js`, com validação. | Cadastros |
 | Médicos | Listagem de médicos e formulário de cadastro/edição/exclusão (CRUD). Botão **Sair** no cabeçalho. | Cadastros, Login (ao sair) |
 | Perfil | Foto pela câmera ou galeria, dados pessoais, preferências (login por biometria, lembretes, sincronização) e **Sair da conta**. | Login (ao sair) |
@@ -187,6 +177,17 @@ npm run auth-api   # API de autenticação (servidor/auth-api.js), porta 3001
 npm run gateway    # gateway de SMS simulado (servidor/gateway-sms.js), porta 3002
 ```
 
+Para testar a [verificação de conflitos](#processamento-pesado-sem-travar-a-interface) com
+volume de dados, troque o `mock-api` por:
+
+```bash
+npm run mock-api:volume   # gera mockup/db-volume.json (+2.000 consultas) e sobe na porta 3000
+```
+
+O arquivo gerado não vai para o Git e o `db.json` não é alterado. As consultas geradas
+ocupam a agenda de todos os médicos nos próximos ~25 dias: para agendar consultas, volte
+ao `npm run mock-api`.
+
 Usuários de teste da API de autenticação:
 
 | Perfil | E-mail | Senha | Observação |
@@ -232,7 +233,9 @@ src/api/                          ← infraestrutura compartilhada (não conhece
 ├── config.js    → BASE_URL (3000) e AUTH_BASE_URL (3001)
 ├── sessao.js    → único acesso ao cofre: salvarToken, obterToken, limparToken, estaLogado
 ├── http.js      → único ponto que fala com a API da clínica: requisicao(), get/post/put/remover,
-│                  SessaoExpirada
+│                  chamarApi() (fetch com timeout de 15 s) e os erros SessaoExpirada,
+│                  ApiIndisponivel (sem resposta) e ErroApi (resposta de erro, com status)
+├── erros.js     → mensagemAmigavel(erro, padrao): a frase que a tela pode mostrar
 └── httpExterno.js → único ponto que fala com serviços de terceiros (ViaCEP, Nominatim...):
                    buscarExterno(servico, url), ServicoExternoIndisponivel. Sem token,
                    com timeout (8 s) e User-Agent
@@ -272,7 +275,35 @@ tela anterior.
   `fetch` direto nem `BASE_URL` nas telas.
 - Nos `catch`, trate `SessaoExpirada` com `useEncerrarSessao('Sessão expirada')` antes
   de tratar como erro genérico (veja `src/domains/medicos/hooks/useMedicos.js`).
+- Para o erro genérico, mostre `mensagemAmigavel(e, 'frase padrão da tela')`, nunca
+  `e.message`: assim nenhum texto técnico chega à tela (ver
+  [Tratamento de falhas](#tratamento-de-falhas)).
 - Nunca use `console.log` com token, senha ou dados de paciente.
+
+## Tratamento de falhas
+
+Regra do app: **a tela só mostra frases escritas por nós**. O detalhe técnico vai para o
+console; o usuário nunca vê tela branca, tela vermelha nem stack trace.
+
+| Falha | Quem trata | O que o usuário vê |
+|---|---|---|
+| Servidor fora do ar ou sem internet | `chamarApi` (`http.js`) → `ApiIndisponivel` | "Sem conexão com o servidor da clínica. Verifique sua internet e tente novamente." |
+| Servidor não responde em 15 s | `chamarApi` (timeout por `AbortController`) → `ApiIndisponivel` | "O servidor da clínica demorou demais para responder. Tente novamente." |
+| Resposta de erro (500, 404...) ou corpo que não é JSON | `requisicao` → `ErroApi` (com o `status`) | "O servidor da clínica respondeu com erro. Tente novamente." |
+| Token expirado (401) | `requisicao` → `SessaoExpirada` | Volta ao Login com o aviso "Sessão expirada" |
+| Serviço de terceiros (Nominatim...) | `httpExterno.js` → `ServicoExternoIndisponivel` | O nome do serviço e a frase do problema; o resto da tela continua |
+| Qualquer outro erro num `catch` (bug, `TypeError`...) | `mensagemAmigavel` (`src/api/erros.js`) | A frase padrão daquela tela |
+| Componente quebra ao desenhar | `LimiteDeErro` (`src/components/LimiteDeErro.js`), em volta da navegação no `App.js` | "Algo deu errado" com **Tentar de novo**, que remonta o app; a sessão continua no cofre |
+
+O `LimiteDeErro` é um *Error Boundary*: precisa ser componente de classe e não captura
+erros de evento (`onPress`) nem de código assíncrono, que já são tratados nos `catch` dos
+hooks.
+
+**Para provocar uma falha (apresentação):** entre como recepção, pare o `mock-api`
+(Ctrl+C) e abra **Cadastros → Médicos**: aparece "Sem conexão com o servidor da clínica…"
+com **Tentar novamente**, sem travar nem fechar o app. Suba o `mock-api` de novo e toque
+em **Tentar novamente**. Para ver o app como o usuário
+final, sem os avisos de desenvolvimento, rode `npx expo start --no-dev --minify`.
 
 ## Segurança da comunicação (HTTP × HTTPS)
 
@@ -288,8 +319,8 @@ bloqueiam HTTP puro em apps de produção, e essa liberação não deve ir para 
 
 ## Permissões necessárias
 
-O aplicativo solicita acesso aos seguintes recursos do dispositivo. Documentem, para cada
-um, quando a permissão é pedida e o que acontece se o usuário negar:
+O aplicativo solicita acesso aos seguintes recursos do dispositivo. Para cada um, quando a
+permissão é pedida e o que acontece se o usuário negar:
 
 | Recurso | Quando é solicitado | Comportamento se negado |
 |---|---|---|
@@ -298,6 +329,47 @@ um, quando a permissão é pedida e o que acontece se o usuário negar:
 | Localização (GPS) | Ao abrir **Detalhes da consulta** | Some só a distância/tempo; endereço e **Abrir rota** continuam funcionando |
 | Bluetooth | Ao abrir **Sinais vitais** (modo real) | Aviso explicando como liberar; **Inserir manualmente** continua disponível |
 | Notificações | Ao confirmar uma consulta com **Lembrar 1 hora antes** ligado | A consulta é confirmada normalmente; a tela explica como permitir as notificações para receber o lembrete |
+
+## Processamento pesado sem travar a interface
+
+O JavaScript do app roda numa thread só, a mesma que responde aos toques. Um laço pesado
+de uma vez ocupa essa thread e a tela congela; `async/await` não resolve, porque organiza
+espera, não divide trabalho. A verificação de conflitos da agenda (tela **Cadastros**)
+mostra a técnica: dividir o trabalho em **fatias** e, entre uma e outra, devolver a vez à
+interface.
+
+| Peça | Papel |
+|---|---|
+| `src/services/processamento.js` | `processarEmFatias`: roda o trabalho em fatias e cede a vez com `setTimeout(0)` (e não `Promise.resolve()`, que roda antes de a tela repintar). Aceita progresso e cancelamento por `AbortController` |
+| `src/domains/consultas/utils/conflitos.js` | Regras puras. Conflito = duas consultas **ativas** do **mesmo médico** com horários sobrepostos (30 min cada; encostar não conflita). Versão ingênua (todas contra todas) e otimizada (agrupa por médico, ordena e para de procurar quando a próxima começa depois) |
+| `src/domains/consultas/hooks/useVerificacaoConflitos.js` | Busca os dados (esperar a rede não trava), roda a ingênua fatiada com barra de progresso, depois a otimizada, e confere se as duas acharam os mesmos pares. Cancela ao sair da tela |
+| `servidor/gerar-consultas.js` | Gera a massa de dados com conflitos plantados de propósito (`npm run mock-api:volume`) |
+
+**Como testar:** suba as APIs com `npm run mock-api:volume`, entre como recepção, abra
+**Cadastros → Verificar**. Durante o cálculo, role a tela e toque em outros itens: tudo
+responde. **Cancelar** interrompe na fatia seguinte (log
+`[processamento] cancelado na fatia X de 100` no terminal do Expo).
+
+### Medições
+
+Node 22 no PC, 2.009 consultas (1.991 ativas). No celular os tempos são maiores, mas as
+proporções se mantêm.
+
+| Versão | Tempo | Comparações | Conflitos |
+|---|---|---|---|
+| Ingênua, de uma vez (trava a tela) | 234 ms | 1.981.045 | 43 |
+| Otimizada | 1,9 ms | 2.029 | 43 |
+
+| Fatia da ingênua | Tempo total | Fatias | Maior fatia (thread ocupada) |
+|---|---|---|---|
+| 5 linhas | 6,0 s | 399 | 4,5 ms |
+| **20 linhas (usada no app)** | 1,5 s | 100 | 4,6 ms |
+| 100 linhas | 0,4 s | 20 | 20,1 ms |
+
+Fatiar não deixa o cálculo mais rápido: cada troca de vez custa ~15 ms. Fatia menor deixa
+a tela mais fluida e o total mais longo. A maior economia veio do algoritmo melhor
+(≈ 1.000× menos comparações), que torna o fatiamento quase desnecessário; a versão
+ingênua fatiada fica no app para demonstrar a técnica.
 
 ## Testes
 
