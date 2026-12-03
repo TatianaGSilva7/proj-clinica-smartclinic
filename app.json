@@ -44,7 +44,8 @@
           "locationWhenInUsePermission": "Permitir que o SmartClinic use sua localização para calcular a distância até a clínica."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      "expo-background-task"
     ]
   }
 }
