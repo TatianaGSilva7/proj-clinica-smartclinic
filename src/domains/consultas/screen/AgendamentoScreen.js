@@ -1,12 +1,14 @@
 ﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import { Bell, CalendarDays, Check, ChevronLeft, Clock, MapPin, MessageSquare } from 'lucide-react-native';
 import { buscarMedicos } from '../../medicos/services/medicosService';
 import { atualizarConsulta, buscarConsultas, buscarHorarios, cancelarConsulta, criarConsulta } from '../services/consultasService';
 import { estaCancelada } from '../utils/formatacao';
 import { idUsuarioLogado } from '../utils/consultasDoUsuario';
-import { agendarLembrete, cancelarLembrete } from '../../../services/lembretes';
+import { descreverLembrete } from '../../../services/descreverLembrete';
+import { agendarLembrete, cancelarLembrete, situacaoLembrete } from '../../../services/lembretes';
 import { descreverEnvioSms, pedirEnvioPeloServidor } from '../../../services/sms';
 
 const roxo = '#3430AD';
@@ -90,6 +92,15 @@ export function AgendamentoScreen({ navigation, route }) {
   const [erro, setErro] = useState(null);
   const [salvando, setSalvando] = useState(false);
   const [confirmada, setConfirmada] = useState(null);
+  const [lembrete, setLembrete] = useState(null); // estado do lembrete conferido no sistema
+  // Consulta confirmada mais recente, para o efeito de foco abaixo não depender dela.
+  const confirmadaRef = useRef(null);
+  useEffect(() => { confirmadaRef.current = confirmada; }, [confirmada]);
+  // Voltando de outra tela (ex.: religou os lembretes no Perfil), reaplica e
+  // confere o lembrete. É idempotente: reagendar só substitui o mesmo lembrete.
+  useFocusEffect(useCallback(() => {
+    if (confirmadaRef.current) aplicarLembrete(confirmadaRef.current);
+  }, []));
   const [sms, setSms] = useState(null); // { tipo, resultado } do SMS de confirmação/reagendamento
 
   const [dias] = useState(() => Array.from({ length: 7 }, (_, indice) => {
@@ -180,20 +191,17 @@ export function AgendamentoScreen({ navigation, route }) {
     }
   }
 
-  // Liga ou desliga a notificação no aparelho conforme a preferência salva na consulta.
-  // Falhar aqui não desfaz o agendamento: só avisa o paciente.
+  // Liga ou desliga a notificação no aparelho conforme a preferência salva na consulta
+  // e depois confere no sistema o que ficou de fato agendado, para o cartão mostrar.
+  // Falhar aqui não desfaz o agendamento: o cartão só explica o que aconteceu.
   async function aplicarLembrete(consulta) {
+    setLembrete(null);
     try {
-      if (!consulta.lembreteUmaHora) {
-        await cancelarLembrete(consulta.id);
-        return;
-      }
-      const { agendado, motivo } = await agendarLembrete(consulta, medico?.nome);
-      if (!agendado && motivo === 'sem-permissao') {
-        setErro('Consulta confirmada. Para receber o lembrete, permita as notificações do SmartClinic nas configurações do aparelho.');
-      }
+      if (consulta.lembreteUmaHora) await agendarLembrete(consulta);
+      else await cancelarLembrete(consulta.id);
+      setLembrete(await situacaoLembrete(consulta));
     } catch {
-      setErro('Consulta confirmada, mas não foi possível agendar o lembrete no aparelho.');
+      setLembrete({ situacao: 'falha' });
     }
   }
 
@@ -217,6 +225,7 @@ export function AgendamentoScreen({ navigation, route }) {
   if (confirmada) {
     const dataExibida = formatarData(confirmada.dataHora);
     const horaExibida = confirmada.dataHora.slice(11, 16);
+    const desligadoNoPerfil = lembrete?.situacao === 'desligado-perfil';
     return (
       <SafeAreaView style={styles.tela}>
         <ScrollView contentContainerStyle={styles.confirmacao}>
@@ -246,14 +255,30 @@ export function AgendamentoScreen({ navigation, route }) {
               {sms?.resultado && !sms.resultado.enfileirado ? ' Sua consulta continua confirmada.' : ''}
             </Text>
           </View>
-          <View style={[styles.cartao, styles.linha]}>
-            <Bell size={19} color={roxo} />
-            <View style={styles.flex}>
-              <Text style={styles.negrito}>Lembrar 1 hora antes</Text>
-              <Text style={styles.secundario}>Preferência de lembrete</Text>
+          <View style={styles.cartao}>
+            <View style={styles.linha}>
+              <Bell size={19} color={roxo} />
+              <View style={styles.flex}>
+                <Text style={styles.negrito}>Lembrar 1 hora antes</Text>
+                {/* Estado conferido no sistema, e não só a preferência salva. */}
+                <Text style={styles.secundario} accessibilityLiveRegion="polite">{descreverLembrete(lembrete)}</Text>
+              </View>
+              {/* Desligado no Perfil: o interruptor da consulta fica cinza e desligado,
+                  porque a preferência geral manda na de cada consulta. */}
+              <Switch accessibilityLabel="Lembrar 1 hora antes"
+                value={confirmada.lembreteUmaHora && !desligadoNoPerfil}
+                disabled={salvando || desligadoNoPerfil} onValueChange={salvarLembrete} trackColor={{ true: roxo }} />
             </View>
-            <Switch accessibilityLabel="Lembrar 1 hora antes" value={confirmada.lembreteUmaHora}
-              disabled={salvando} onValueChange={salvarLembrete} trackColor={{ true: roxo }} />
+            {lembrete?.situacao === 'sem-permissao' && (
+              <Pressable accessibilityRole="button" style={styles.link} onPress={() => Linking.openSettings()}>
+                <Text style={styles.linkTexto}>Abrir configurações</Text>
+              </Pressable>
+            )}
+            {desligadoNoPerfil && (
+              <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate('Perfil')}>
+                <Text style={styles.linkTexto}>Ir para o Perfil</Text>
+              </Pressable>
+            )}
           </View>
           {erro && <Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>}
           <View style={styles.acoes}>

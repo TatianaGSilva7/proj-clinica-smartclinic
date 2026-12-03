@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { SessaoExpirada } from '../../../api/http';
-import { cancelarLembrete, sincronizarLembretes } from '../../../services/lembretes';
+import { descreverLembrete } from '../../../services/descreverLembrete';
+import { cancelarLembrete, sincronizarLembretes, situacaoLembrete } from '../../../services/lembretes';
 import { useEncerrarSessao } from '../../login/hooks/useEncerrarSessao';
 import { buscarMedicos } from '../../medicos/services/medicosService';
 import { buscarConsultas, cancelarConsulta } from '../services/consultasService';
@@ -19,6 +20,8 @@ export function useMinhasConsultas() {
   const [cancelando, setCancelando] = useState(null);
   // Frase sobre o SMS do último cancelamento, mostrada acima da lista.
   const [avisoSms, setAvisoSms] = useState(null);
+  // Frase sobre o lembrete do último cancelamento, conferida no sistema.
+  const [avisoLembrete, setAvisoLembrete] = useState(null);
   const emCurso = useRef(false);
 
   const carregar = useCallback(async () => {
@@ -34,8 +37,7 @@ export function useMinhasConsultas() {
       // Mantém os lembretes do aparelho em dia com o servidor (ex.: consulta
       // cancelada pela recepção). Falhar aqui não impede de mostrar a lista.
       const minhas = consultas.filter((c) => usuarioId != null && String(c.usuarioId) === String(usuarioId));
-      const nomeDoMedico = (c) => medicos.find((m) => String(m.id) === String(c.medicoId))?.nome;
-      sincronizarLembretes(minhas, nomeDoMedico).catch(() => {});
+      sincronizarLembretes(minhas).catch(() => {});
     } catch (e) {
       if (e instanceof SessaoExpirada) {
         encerrarSessao('Sessão expirada');
@@ -76,6 +78,9 @@ export function useMinhasConsultas() {
       const { medico, ...semMedico } = consulta;
       const atualizada = await cancelarConsulta(semMedico);
       await cancelarLembrete(consulta.id);
+      // Prova para o paciente: pergunta ao sistema se o lembrete saiu mesmo.
+      const lembrete = await situacaoLembrete(atualizada).catch(() => ({ situacao: 'falha' }));
+      setAvisoLembrete(descreverLembrete(lembrete.situacao === 'agendado' ? { situacao: 'nao-removido' } : lembrete));
       // Sem await: a lista não espera o SMS; o aviso se atualiza quando o servidor responder.
       setAvisoSms(descreverEnvioSms('cancelamento', null));
       pedirEnvioPeloServidor(consulta.id, 'cancelamento')
@@ -98,5 +103,5 @@ export function useMinhasConsultas() {
     }
   }, []);
 
-  return { proximas, anteriores, carregando, erro, cancelando, avisoSms, carregar, cancelar };
+  return { proximas, anteriores, carregando, erro, cancelando, avisoLembrete, avisoSms, carregar, cancelar };
 }

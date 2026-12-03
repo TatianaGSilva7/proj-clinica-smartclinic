@@ -60,7 +60,9 @@ function CartaoConsulta({ consulta, destaque, cancelando, onDetalhes, onCancelar
 
 export function MinhasConsultasScreen({ navigation }) {
   const [aba, setAba] = useState('proximas');
-  const { proximas, anteriores, carregando, erro, cancelando, avisoSms, carregar, cancelar } = useMinhasConsultas();
+  const {
+    proximas, anteriores, carregando, erro, cancelando, avisoLembrete, avisoSms, carregar, cancelar,
+  } = useMinhasConsultas();
   const lista = aba === 'proximas' ? proximas : anteriores;
 
   async function pedirCancelamento(consulta) {
@@ -110,8 +112,11 @@ export function MinhasConsultasScreen({ navigation }) {
         refreshControl={<RefreshControl refreshing={carregando && !!lista.length} onRefresh={carregar} tintColor={cores.roxo} />}
       >
         {carregando && !lista.length && <ActivityIndicator color={cores.roxo} style={styles.espaco} />}
-        {avisoSms && (
-          <Text accessibilityLiveRegion="polite" style={styles.avisoSms}>{avisoSms}</Text>
+        {(avisoLembrete || avisoSms) && (
+          <View accessibilityLiveRegion="polite" style={styles.avisoCancelamento}>
+            {avisoLembrete && <Text style={styles.avisoTexto}>{avisoLembrete}</Text>}
+            {avisoSms && <Text style={styles.avisoTexto}>{avisoSms}</Text>}
+          </View>
         )}
         {erro && (
           <View style={styles.aviso}>
@@ -180,7 +185,8 @@ const styles = StyleSheet.create({
   pressionado: { opacity: 0.6 },
   espaco: { marginTop: 24 },
   aviso: { gap: 6, alignItems: 'center', padding: 12 },
-  avisoSms: { backgroundColor: cores.roxoClaro, color: cores.roxo, borderRadius: 12, padding: 10, fontSize: 13, fontWeight: '600' },
+  avisoCancelamento: { backgroundColor: cores.roxoClaro, borderRadius: 12, padding: 10, gap: 4 },
+  avisoTexto: { color: cores.roxo, fontSize: 13, fontWeight: '600' },
   erro: { color: cores.vermelho, fontSize: 14, textAlign: 'center' },
   link: { color: cores.roxo, fontWeight: '700', fontSize: 14, padding: 8 },
   vazio: { alignItems: 'center', gap: 6, paddingVertical: 32 },

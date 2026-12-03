@@ -38,15 +38,7 @@
       "id": "zfAe9ALPhGk"
     },
     {
-      "id": "deaf",
-      "usuarioId": 1,
-      "medicoId": "joao-oliveira",
-      "dataHora": "2026-12-08T08:00:00",
-      "status": "Confirmada",
-      "lembreteUmaHora": true
-    },
-    {
-      "id": "3947",
+      "id": "6e65",
       "usuarioId": 3,
       "medicoId": "joao-oliveira",
       "dataHora": "2026-12-08T08:30:00",
@@ -54,7 +46,15 @@
       "lembreteUmaHora": true
     },
     {
-      "id": "172a",
+      "id": "b798",
+      "usuarioId": 3,
+      "medicoId": "rafael-costa",
+      "dataHora": "2026-12-07T08:00:00",
+      "status": "Cancelada",
+      "lembreteUmaHora": true
+    },
+    {
+      "id": "dae9",
       "usuarioId": 3,
       "medicoId": "rafael-costa",
       "dataHora": "2026-12-07T08:00:00",
@@ -62,10 +62,10 @@
       "lembreteUmaHora": true
     },
     {
-      "id": "f896",
+      "id": "2359",
       "usuarioId": 3,
-      "medicoId": "joao-oliveira",
-      "dataHora": "2026-12-08T08:30:00",
+      "medicoId": "rafael-costa",
+      "dataHora": "2026-12-07T08:30:00",
       "status": "Confirmada",
       "lembreteUmaHora": true
     }
@@ -223,6 +223,20 @@
       "horaFim": "12:00"
     }
   ],
-  "sinais-vitais": [],
+  "sinais-vitais": [
+    {
+      "id": "3a3c",
+      "consultaId": "4",
+      "frequenciaCardiaca": 75,
+      "oxigenacao": 98,
+      "temperatura": 36.4,
+      "pressao": {
+        "sistolica": 116,
+        "diastolica": 81
+      },
+      "origem": "bluetooth",
+      "registradoEm": "2026-12-03T20:13:08.917Z"
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }

@@ -2,7 +2,6 @@ import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 import { estaLogado } from '../../../api/sessao';
 import { sincronizarLembretes } from '../../../services/lembretes';
-import { buscarMedicos } from '../../medicos/services/medicosService';
 import { usuarioLogado } from '../utils/consultasDoUsuario';
 import { buscarConsultas } from './consultasService';
 
@@ -20,12 +19,11 @@ const INTERVALO_MINUTOS = 30;
 
 export async function sincronizarAgenda() {
   if (!(await estaLogado())) return { sincronizado: false, motivo: 'sem-sessao' };
-  const [consultas, medicos, usuario] = await Promise.all([buscarConsultas(), buscarMedicos(), usuarioLogado()]);
+  const [consultas, usuario] = await Promise.all([buscarConsultas(), usuarioLogado()]);
   if (usuario?.id == null) return { sincronizado: false, motivo: 'sem-usuario' };
 
   const minhas = consultas.filter((c) => c.usuarioId != null && String(c.usuarioId) === String(usuario.id));
-  const nomeDoMedico = (c) => medicos.find((m) => String(m.id) === String(c.medicoId))?.nome;
-  await sincronizarLembretes(minhas, nomeDoMedico);
+  await sincronizarLembretes(minhas);
   return { sincronizado: true, total: minhas.length };
 }
 
