@@ -14,6 +14,8 @@ import { SinaisVitaisScreen } from './src/domains/consultas/screen/SinaisVitais'
 import { AgendamentoScreen } from './src/domains/consultas/screen/AgendamentoScreen';
 import { MinhasConsultasScreen } from './src/domains/consultas/screen/MinhasConsultasScreen';
 import { AgendaMedicoScreen } from './src/domains/consultas/screen/AgendaMedicoScreen';
+import { CadastrosScreen } from './src/domains/cadastros/screens/CadastrosScreen';
+import { CadastroScreen } from './src/domains/cadastros/screens/CadastroScreen';
 import { PerfilScreen } from './src/domains/perfil/screens/PerfilScreen';
 
 const Stack = createStackNavigator();
@@ -45,6 +47,8 @@ export default function App() {
         <Stack.Screen name="Agendamento" component={AgendamentoScreen} />
         <Stack.Screen name="SinaisVitais" component={SinaisVitaisScreen} />
         <Stack.Screen name="AgendaMedico" component={AgendaMedicoScreen} />
+        <Stack.Screen name="Cadastros" component={CadastrosScreen} />
+        <Stack.Screen name="Cadastro" component={CadastroScreen} />
         {/* Abas da barra inferior: sem animação, para parecer troca de aba e não nova tela. */}
         <Stack.Screen name="MinhasConsultas" component={MinhasConsultasScreen} options={{ animation: 'none' }} />
         <Stack.Screen name="Perfil" component={PerfilScreen} options={{ animation: 'none' }} />

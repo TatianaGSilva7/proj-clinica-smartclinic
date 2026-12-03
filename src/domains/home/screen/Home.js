@@ -12,7 +12,8 @@ import { useUsuario } from '../../login/hooks/useUsuario';
 import { useMedicos } from '../../medicos/hooks/useMedicos';
 import { AcoesRapidas } from '../components/AcoesRapidas';
 import { AgendarConsulta } from '../components/AgendarConsulta';
-import { AtalhoAgendaMedico } from '../components/AtalhoAgendaMedico';
+import { CalendarDays, ClipboardList } from 'lucide-react-native';
+import { Atalho } from '../components/Atalho';
 import { CabecalhoHome } from '../components/CabecalhoHome';
 import { Especialidades } from '../components/Especialidades';
 import { ProximaConsulta } from '../components/ProximaConsulta';
@@ -61,7 +62,12 @@ export function Home({ navigation }) {
           onAvisos={abrirAvisos}
         />
         {usuario?.perfil === 'medico' && (
-          <AtalhoAgendaMedico onPress={() => navigation.navigate('AgendaMedico')} />
+          <Atalho titulo="Minha agenda" descricao="Consultas marcadas com você" Icone={CalendarDays}
+            onPress={() => navigation.navigate('AgendaMedico')} />
+        )}
+        {usuario?.perfil === 'recepcao' && (
+          <Atalho titulo="Cadastros" descricao="Pacientes, médicos, especialidades e horários" Icone={ClipboardList}
+            onPress={() => navigation.navigate('Cadastros')} />
         )}
         <ProximaConsulta
           consulta={proxima}

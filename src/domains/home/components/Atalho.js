@@ -1,10 +1,11 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { CalendarDays, ChevronRight } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
 import { cores, fontes, sombras } from '../../../theme/tema';
 
-// Só aparece para quem entrou com perfil de médico (decisão da Home).
-export function AtalhoAgendaMedico({ onPress }) {
+// Cartão de atalho da Home (mesmo visual do "Agendar nova consulta").
+// Usado para as entradas que dependem do perfil: agenda do médico, cadastros da recepção.
+export function Atalho({ titulo, descricao, Icone, onPress }) {
   return (
     <Pressable
       onPress={onPress}
@@ -12,11 +13,11 @@ export function AtalhoAgendaMedico({ onPress }) {
       style={({ pressed }) => [styles.card, pressed && styles.pressionado]}
     >
       <View style={styles.icone}>
-        <CalendarDays size={22} color={cores.primaria} />
+        <Icone size={22} color={cores.primaria} />
       </View>
       <View style={styles.textos}>
-        <Text style={styles.titulo}>Minha agenda</Text>
-        <Text style={styles.descricao}>Consultas marcadas com você</Text>
+        <Text style={styles.titulo}>{titulo}</Text>
+        <Text style={styles.descricao}>{descricao}</Text>
       </View>
       <ChevronRight size={20} color={cores.primaria} />
     </Pressable>
