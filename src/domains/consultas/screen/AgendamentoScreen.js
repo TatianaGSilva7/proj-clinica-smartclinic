@@ -90,7 +90,6 @@ export function AgendamentoScreen({ navigation, route }) {
   const [erro, setErro] = useState(null);
   const [salvando, setSalvando] = useState(false);
   const [confirmada, setConfirmada] = useState(null);
-  const [verConsultas, setVerConsultas] = useState(false);
   const [sms, setSms] = useState(null); // { tipo, resultado } do SMS de confirmação/reagendamento
 
   const [dias] = useState(() => Array.from({ length: 7 }, (_, indice) => {
@@ -221,59 +220,47 @@ export function AgendamentoScreen({ navigation, route }) {
     return (
       <SafeAreaView style={styles.tela}>
         <ScrollView contentContainerStyle={styles.confirmacao}>
-          {verConsultas ? (
-            <>
-              <Text accessibilityRole="header" style={styles.titulo}>Minhas consultas</Text>
-              {dados.consultas.filter((consulta) => consulta.usuarioId === confirmada.usuarioId)
-                .sort((a, b) => new Date(b.dataHora) - new Date(a.dataHora)).map((consulta) => (
-                <View key={consulta.id} style={styles.cartao}>
-                  <Text style={styles.negrito}>{medicos.find((item) => String(item.id) === String(consulta.medicoId))?.nome ?? 'Consulta'}</Text>
-                  <Text style={styles.texto}>{formatarData(consulta.dataHora)} · {consulta.dataHora.slice(11, 16)} · {consulta.status}</Text>
-                </View>
-              ))}
-            </>
-          ) : (
-            <>
-              <View style={styles.heroi}>
-                <View style={styles.selo}><Check color="#FFFFFF" size={28} /></View>
-                <Text accessibilityRole="header" style={styles.titulo}>Consulta agendada!</Text>
-                <Text style={[styles.secundario, styles.centralizado]}>Seu horário foi reservado. Confira os detalhes da consulta.</Text>
-              </View>
-              <View style={styles.cartao}>
-                <View style={styles.linha}><Identificacao medico={medico} /></View>
-                <View style={[styles.linha, styles.detalhes]}>
-                  <CalendarDays size={17} color={roxo} /><Text style={styles.texto}>{dataExibida}</Text>
-                  <Clock size={17} color={roxo} /><Text style={styles.texto}>{horaExibida}</Text>
-                </View>
-                {!!(medico.unidade || medico.endereco) && (
-                  <View style={styles.linha}><MapPin size={17} color={roxo} /><Text style={styles.texto}>{medico.unidade || medico.endereco}</Text></View>
-                )}
-              </View>
-              <View style={styles.cartao}>
-                <View style={styles.linha}><MessageSquare size={17} color="#087A62" />
-                  <Text style={styles.smsTitulo}>SMS de {sms?.tipo === 'reagendamento' ? 'reagendamento' : 'confirmação'}</Text>
-                </View>
-                {/* O texto exibido é o que o servidor montou e mandou ao gateway. */}
-                {!!sms?.resultado?.texto && <Text style={styles.sms}>{sms.resultado.texto}</Text>}
-                <Text style={styles.secundario} accessibilityLiveRegion="polite">
-                  {descreverEnvioSms(sms?.tipo ?? 'confirmacao', sms?.resultado)}
-                  {sms?.resultado && !sms.resultado.enfileirado ? ' Sua consulta continua confirmada.' : ''}
-                </Text>
-              </View>
-              <View style={[styles.cartao, styles.linha]}>
-                <Bell size={19} color={roxo} />
-                <View style={styles.flex}>
-                  <Text style={styles.negrito}>Lembrar 1 hora antes</Text>
-                  <Text style={styles.secundario}>Preferência de lembrete</Text>
-                </View>
-                <Switch accessibilityLabel="Lembrar 1 hora antes" value={confirmada.lembreteUmaHora}
-                  disabled={salvando} onValueChange={salvarLembrete} trackColor={{ true: roxo }} />
-              </View>
-              {erro && <Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>}
-            </>
-          )}
+          <View style={styles.heroi}>
+            <View style={styles.selo}><Check color="#FFFFFF" size={28} /></View>
+            <Text accessibilityRole="header" style={styles.titulo}>Consulta agendada!</Text>
+            <Text style={[styles.secundario, styles.centralizado]}>Seu horário foi reservado. Confira os detalhes da consulta.</Text>
+          </View>
+          <View style={styles.cartao}>
+            <View style={styles.linha}><Identificacao medico={medico} /></View>
+            <View style={[styles.linha, styles.detalhes]}>
+              <CalendarDays size={17} color={roxo} /><Text style={styles.texto}>{dataExibida}</Text>
+              <Clock size={17} color={roxo} /><Text style={styles.texto}>{horaExibida}</Text>
+            </View>
+            {!!(medico.unidade || medico.endereco) && (
+              <View style={styles.linha}><MapPin size={17} color={roxo} /><Text style={styles.texto}>{medico.unidade || medico.endereco}</Text></View>
+            )}
+          </View>
+          <View style={styles.cartao}>
+            <View style={styles.linha}><MessageSquare size={17} color="#087A62" />
+              <Text style={styles.smsTitulo}>SMS de {sms?.tipo === 'reagendamento' ? 'reagendamento' : 'confirmação'}</Text>
+            </View>
+            {/* O texto exibido é o que o servidor montou e mandou ao gateway. */}
+            {!!sms?.resultado?.texto && <Text style={styles.sms}>{sms.resultado.texto}</Text>}
+            <Text style={styles.secundario} accessibilityLiveRegion="polite">
+              {descreverEnvioSms(sms?.tipo ?? 'confirmacao', sms?.resultado)}
+              {sms?.resultado && !sms.resultado.enfileirado ? ' Sua consulta continua confirmada.' : ''}
+            </Text>
+          </View>
+          <View style={[styles.cartao, styles.linha]}>
+            <Bell size={19} color={roxo} />
+            <View style={styles.flex}>
+              <Text style={styles.negrito}>Lembrar 1 hora antes</Text>
+              <Text style={styles.secundario}>Preferência de lembrete</Text>
+            </View>
+            <Switch accessibilityLabel="Lembrar 1 hora antes" value={confirmada.lembreteUmaHora}
+              disabled={salvando} onValueChange={salvarLembrete} trackColor={{ true: roxo }} />
+          </View>
+          {erro && <Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>}
           <View style={styles.acoes}>
-            {!verConsultas && <Botao onPress={() => setVerConsultas(true)}>Ver minhas consultas</Botao>}
+            {/* popTo: volta para a lista se ela já está na pilha (veio pelo "+");
+                senão, abre a lista no lugar desta tela. Assim o "voltar" do
+                celular não reabre a confirmação. */}
+            <Botao onPress={() => navigation.popTo('MinhasConsultas')}>Ver minhas consultas</Botao>
             <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.popTo('Home')}>
               <Text style={styles.linkTexto}>Voltar ao início</Text>
             </Pressable>

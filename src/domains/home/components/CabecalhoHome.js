@@ -1,18 +1,33 @@
-import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Image, View, Text, Pressable, StyleSheet } from 'react-native';
 import { Bell } from 'lucide-react-native';
 import { Gradiente } from '../../../components/Gradiente';
 import { cores, fontes, sombras } from '../../../theme/tema';
 import { primeiroNome } from '../../../utils/nome';
 
-export function CabecalhoHome({ nomeCompleto, temAviso, onAvisos }) {
+export function CabecalhoHome({ nomeCompleto, fotoPerfil, temAviso, onAvisos }) {
   const nome = primeiroNome(nomeCompleto);
+  // Se o arquivo da foto não existir mais, volta para a inicial em vez de um círculo vazio.
+  const [fotoFalhou, setFotoFalhou] = useState(false);
+  useEffect(() => setFotoFalhou(false), [fotoPerfil]);
+  const mostrarFoto = Boolean(fotoPerfil) && !fotoFalhou;
 
   return (
     <View style={styles.cabecalho}>
       <View style={styles.avatar}>
-        <Gradiente />
-        <Text style={styles.inicial}>{nome.charAt(0).toUpperCase()}</Text>
+        {mostrarFoto ? (
+          <Image
+            source={{ uri: fotoPerfil }}
+            style={styles.foto}
+            accessibilityLabel="Foto de perfil"
+            onError={() => setFotoFalhou(true)}
+          />
+        ) : (
+          <>
+            <Gradiente />
+            <Text style={styles.inicial}>{nome.charAt(0).toUpperCase()}</Text>
+          </>
+        )}
       </View>
 
       <View style={styles.textos}>
@@ -45,6 +60,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  foto: { width: '100%', height: '100%' },
   inicial: { fontFamily: fontes.bold, fontSize: 17, color: cores.branco },
   textos: { flex: 1 },
   ola: {
