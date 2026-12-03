@@ -1,0 +1,20 @@
+# Subfluxo: abre o app do zero (sem sessão salva) e entra com EMAIL/SENHA.
+# Usado pelos outros fluxos com runFlow + env.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+# Sem sessão, a tela de biometria manda direto para o login.
+- extendedWaitUntil:
+    visible: "Bem-vindo de volta"
+    timeout: 15000
+# Toca nos campos pelo placeholder: o rótulo acima deles não abre o teclado.
+- tapOn: "seuemail@exemplo.com"
+- inputText: ${EMAIL}
+- tapOn: "Sua senha"
+- inputText: ${SENHA}
+- hideKeyboard
+- tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Olá.*"
+    timeout: 15000

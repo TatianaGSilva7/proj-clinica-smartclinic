@@ -1,0 +1,42 @@
+# Paciente agenda uma consulta com o Dr. Rafael (atende quarta 14h-18h no mock),
+# confere a confirmação e depois cancela pela lista "Minhas consultas".
+# Pré-requisito: mock-api, auth-api e sms-api no ar (npm run mock-api / auth-api / sms-api).
+appId: ${APP_ID}
+name: Agendar e cancelar consulta
+---
+- runFlow:
+    file: _login.yaml
+    env:
+      EMAIL: fernanda@clinica.com
+      SENHA: paciente123
+
+- tapOn: "Agendar nova consulta"
+- extendedWaitUntil:
+    visible: "Médicos disponíveis"
+    timeout: 10000
+- tapOn: "Cardiologia"
+- tapOn: "Dr. Rafael A. Costa"
+# A quarta-feira sempre aparece entre os próximos 7 dias.
+- tapOn: "Qua"
+- tapOn:
+    text: "1[4-7]:[03]0"
+    index: 0
+- tapOn: "Confirmar"
+- extendedWaitUntil:
+    visible: "Consulta agendada!"
+    timeout: 15000
+- assertVisible: "SMS de confirmação"
+- assertVisible: "Enviado para .*"
+
+- tapOn: "Voltar ao início"
+- tapOn: "Consultas"
+- extendedWaitUntil:
+    visible: "Minhas consultas"
+    timeout: 10000
+- tapOn:
+    text: "Cancelar consulta com Dr. Rafael A. Costa"
+    index: 0
+# Confirmação do sistema (Alert).
+- tapOn: "Cancelar consulta"
+- tapOn: "Anteriores"
+- assertVisible: "Cancelada"

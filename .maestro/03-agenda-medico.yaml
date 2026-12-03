@@ -1,0 +1,17 @@
+# Médico vê o atalho "Minha agenda" e a lista de consultas marcadas com ele.
+appId: ${APP_ID}
+name: Agenda do médico
+---
+- runFlow:
+    file: _login.yaml
+    env:
+      EMAIL: joao@clinica.com
+      SENHA: medico123
+
+- tapOn: "Minha agenda"
+- extendedWaitUntil:
+    visible: "Próximas · .*"
+    timeout: 10000
+- assertVisible: "Paciente · conta #.*"
+- tapOn: "Anteriores"
+- assertVisible: "Anteriores"

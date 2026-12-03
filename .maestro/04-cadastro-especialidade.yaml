@@ -1,0 +1,33 @@
+# Recepção cria, valida e exclui uma especialidade (CRUD completo).
+appId: ${APP_ID}
+name: Cadastro de especialidade
+---
+- runFlow:
+    file: _login.yaml
+    env:
+      EMAIL: recepcao@clinica.com
+      SENHA: clinica123
+
+- tapOn: "Cadastros"
+- tapOn: "Especialidades"
+- extendedWaitUntil:
+    visible: "Novo cadastro de especialidade"
+    timeout: 10000
+
+# Validação: nome vazio não vai para a API.
+- tapOn: "Salvar"
+- assertVisible: "Preencha o campo \"Nome\"."
+- tapOn: "OK"
+
+- tapOn: "Nome"
+- inputText: "Especialidade E2E"
+- hideKeyboard
+- tapOn: "Salvar"
+- assertVisible: "Cadastro de especialidade salvo."
+- assertVisible: "Especialidade E2E"
+
+- tapOn: "Excluir Especialidade E2E"
+# Botão do diálogo de confirmação ("Excluir especialidade?").
+- assertVisible: "Excluir especialidade?"
+- tapOn: "Excluir"
+- assertNotVisible: "Especialidade E2E"
