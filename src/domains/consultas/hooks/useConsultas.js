@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { SessaoExpirada } from "../../../api/http";
+import { mensagemAmigavel } from "../../../api/erros";
 import { buscarConsultas as buscarConsultasApi  } from "../services/consultasService";
 import { idUsuarioLogado, proximaDoUsuario } from "../utils/consultasDoUsuario";
 
@@ -19,10 +20,8 @@ export function useConsultas() {
             setConsultas(dados);
             setUsuarioId(id);
         } catch (e) {
-                console.log("ERRO consultas:", e.name, e.message);
-
             if (e instanceof SessaoExpirada) return;
-            setErro(e.message);
+            setErro(mensagemAmigavel(e, "Não foi possível carregar suas consultas."));
         } finally {
             setCarregando(false);
         }

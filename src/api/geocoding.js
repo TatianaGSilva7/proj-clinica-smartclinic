@@ -34,8 +34,10 @@ export async function geocodificar({ logradouro, numero, cidade, uf }) {
 
     // 200 com lista vazia: o transporte deu certo, mas não há resultado.
     // Sem esta checagem, resultados[0].lat quebraria com "undefined".
+    // Erro do serviço (com a frase para a tela), e não um Error genérico: assim
+    // o mensagemAmigavel mostra esta frase em vez da padrão.
     if (!Array.isArray(resultados) || !resultados.length) {
-        throw new Error('Endereço não encontrado no mapa.');
+        throw new ServicoExternoIndisponivel(SERVICO, 'Endereço não encontrado no mapa.');
     }
 
     // Traduz para o nosso vocabulário: trocar de fornecedor mexe só neste arquivo.

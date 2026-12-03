@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { ServicoExternoIndisponivel } from '../../../api/httpExterno';
+import { mensagemAmigavel } from '../../../api/erros';
 import { obterLocalizacaoClinica } from '../services/clinicaService';
 
 // Só busca quando `ativo` (modal aberto): abrir a Home não gasta cota do serviço externo.
@@ -16,7 +16,7 @@ export function useLocalizacaoClinica(ativo) {
         } catch (e) {
             // Serviço externo fora: dizemos QUAL falhou. Sem SessaoExpirada aqui,
             // porque o token da clínica não vai para terceiros.
-            setErro(e instanceof ServicoExternoIndisponivel ? `${e.servico}: ${e.message}` : e.message);
+            setErro(mensagemAmigavel(e, 'Não foi possível localizar a clínica agora.'));
         } finally {
             setCarregando(false);
         }
