@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Bluetooth, CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, MessageSquare, Navigation } from 'lucide-react-native';
+import { Bell, Bluetooth, CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, MessageSquare, Navigation } from 'lucide-react-native';
 import { SessaoExpirada } from '../../../api/http';
 import { avisar, confirmar } from '../../../components/confirmar';
 import { cores, sombra } from '../../../theme/cores';
-import { cancelarLembrete } from '../../../services/lembretes';
+import { descreverLembrete } from '../../../services/descreverLembrete';
+import { cancelarLembrete, situacaoLembrete } from '../../../services/lembretes';
 import { MapaClinica } from '../../clinica/components/MapaClinica';
 import { useDistanciaClinica } from '../../clinica/hooks/useDistanciaClinica';
 import { CLINICA, ENDERECO_CLINICA, urlRotaClinica } from '../../clinica/services/clinicaService';
@@ -38,6 +39,9 @@ export function ConsultaScreen({ navigation, route }) {
   const [cancelando, setCancelando] = useState(false);
   // undefined = nenhum SMS pedido; null = pedindo; objeto = resposta do servidor.
   const [smsCancelamento, setSmsCancelamento] = useState(undefined);
+  // Estado do lembrete conferido no sistema (null = conferindo).
+  const [lembrete, setLembrete] = useState(null);
+  const [canceladaAgora, setCanceladaAgora] = useState(false);
   const { clinica, trajeto, carregando: localizando, aviso } = useDistanciaClinica();
 
   const carregar = useCallback(async () => {
@@ -57,6 +61,13 @@ export function ConsultaScreen({ navigation, route }) {
 
   useEffect(() => { carregar(); }, [carregar]);
 
+  // Confere o lembrete sempre que a consulta muda (ao abrir e depois de cancelar).
+  useEffect(() => {
+    if (!consulta) return;
+    setLembrete(null);
+    situacaoLembrete(consulta).then(setLembrete).catch(() => setLembrete({ situacao: 'falha' }));
+  }, [consulta]);
+
   async function cancelar() {
     const data = partesData(consulta.dataHora);
     const ok = await confirmar(
@@ -67,8 +78,12 @@ export function ConsultaScreen({ navigation, route }) {
     if (!ok) return;
     setCancelando(true);
     try {
-      setConsulta(await cancelarConsulta(consulta));
+      const cancelada = await cancelarConsulta(consulta);
+      // Remove o lembrete ANTES de atualizar a tela: quando o cartão conferir,
+      // o sistema já não tem o lembrete e ele mostra "removido".
       await cancelarLembrete(consulta.id);
+      setCanceladaAgora(true);
+      setConsulta(cancelada);
       // Sem await: o cancelamento já terminou; o cartão do SMS se atualiza sozinho.
       setSmsCancelamento(null);
       pedirEnvioPeloServidor(consulta.id, 'cancelamento').then(setSmsCancelamento);
@@ -159,6 +174,21 @@ export function ConsultaScreen({ navigation, route }) {
                 </View>
               </View>
             </View>
+
+            {(ativa || canceladaAgora) && (
+              <View style={[styles.cartao, sombra]}>
+                <View style={styles.linha}>
+                  <Bell size={17} color={cores.roxo} />
+                  <Text style={styles.negrito}>Lembrete</Text>
+                </View>
+                <Text style={styles.secundario} accessibilityLiveRegion="polite">{descreverLembrete(lembrete)}</Text>
+                {lembrete?.situacao === 'sem-permissao' && (
+                  <Pressable accessibilityRole="button" onPress={() => Linking.openSettings()}>
+                    <Text style={styles.link}>Abrir configurações</Text>
+                  </Pressable>
+                )}
+              </View>
+            )}
 
             {smsCancelamento !== undefined && (
               <View style={[styles.cartao, sombra]}>

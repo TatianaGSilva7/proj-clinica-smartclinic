@@ -3,6 +3,8 @@ import * as ImagePicker from 'expo-image-picker';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { lerPreferencias, salvarPreferencias } from '../../../api/preferencias';
 import { avisar } from '../../../components/confirmar';
+import { cancelarTodosLembretes } from '../../../services/lembretes';
+import { sincronizarAgenda } from '../../consultas/services/sincronizacaoAgenda';
 import { buscarPerfil } from '../../login/services/authService';
 
 const OPCOES_IMAGEM = { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.6 };
@@ -22,11 +24,21 @@ export function usePerfil() {
     setPreferencias((atual) => ({ ...atual, ...alteracoes })); // resposta imediata no switch
     try {
       setPreferencias(await salvarPreferencias(alteracoes));
+      return true;
     } catch {
       setPreferencias(anteriores);
       avisar('Não foi possível salvar', 'Tente novamente.');
+      return false;
     }
   }, [preferencias]);
+
+  // Desligar remove os lembretes já agendados no aparelho; religar agenda de novo
+  // os das consultas futuras (a mesma sincronização do segundo plano).
+  const alternarLembretes = useCallback(async (ligar) => {
+    if (!(await atualizar({ lembretesConsulta: ligar }))) return;
+    if (ligar) sincronizarAgenda().catch(() => {});
+    else cancelarTodosLembretes().catch(() => {});
+  }, [atualizar]);
 
   // Câmera: a permissão é pedida só no toque em "Tirar foto".
   const tirarFoto = useCallback(async () => {
@@ -60,5 +72,5 @@ export function usePerfil() {
     await atualizar({ loginBiometria: ligar });
   }, [atualizar]);
 
-  return { perfil, preferencias, erro, atualizar, tirarFoto, escolherDaGaleria, alternarBiometria };
+  return { perfil, preferencias, erro, atualizar, tirarFoto, escolherDaGaleria, alternarBiometria, alternarLembretes };
 }

@@ -7,6 +7,7 @@ import { BarraNavegacao } from '../../../components/BarraNavegacao';
 import { cores } from '../../../theme/tema';
 import { emBreve } from '../../../utils/emBreve';
 import { UnidadesProximas } from '../../clinica/components/UnidadesProximas';
+import { useAbrirConsultaDoLembrete } from '../../consultas/hooks/useAbrirConsultaDoLembrete';
 import { useConsultas } from '../../consultas/hooks/useConsultas';
 import { ativarSincronizacaoAgenda } from '../../consultas/services/sincronizacaoAgenda';
 import { formatarDataHora } from '../../consultas/utils/formatarConsulta';
@@ -38,6 +39,7 @@ export function Home({ navigation }) {
   // A Home é a primeira tela depois do login: daqui em diante a agenda passa a
   // ser sincronizada em segundo plano (desligada de novo ao sair da conta).
   useEffect(() => { ativarSincronizacaoAgenda(); }, []);
+  useAbrirConsultaDoLembrete(navigation);
 
   // String() nos dois lados: o json-server mistura id numérico e textual.
   const medico = proxima && medicos.find((m) => String(m.id) === String(proxima.medicoId));

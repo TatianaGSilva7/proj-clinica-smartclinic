@@ -38,7 +38,9 @@ function Opcao({ Icone, titulo, descricao, valor, onAlternar, onPress, aberto })
 
 export function PerfilScreen() {
   const encerrarSessao = useEncerrarSessao();
-  const { perfil, preferencias, erro, atualizar, tirarFoto, escolherDaGaleria, alternarBiometria } = usePerfil();
+  const {
+    perfil, preferencias, erro, atualizar, tirarFoto, escolherDaGaleria, alternarBiometria, alternarLembretes,
+  } = usePerfil();
   const [dadosAbertos, setDadosAbertos] = useState(false);
 
   async function sair() {
@@ -107,8 +109,8 @@ export function PerfilScreen() {
               <View style={styles.divisor} />
             </>
           )}
-          <Opcao Icone={Bell} titulo="Lembretes de consulta" descricao="Notificação e SMS"
-            valor={!!preferencias?.lembretesConsulta} onAlternar={(v) => atualizar({ lembretesConsulta: v })} />
+          <Opcao Icone={Bell} titulo="Lembretes de consulta" descricao="Notificação 1 hora antes da consulta"
+            valor={!!preferencias?.lembretesConsulta} onAlternar={alternarLembretes} />
           <View style={styles.divisor} />
           <Opcao Icone={RefreshCw} titulo="Sincronizar agenda" descricao="Em segundo plano · a cada 6h"
             valor={!!preferencias?.sincronizarAgenda} onAlternar={(v) => atualizar({ sincronizarAgenda: v })} />

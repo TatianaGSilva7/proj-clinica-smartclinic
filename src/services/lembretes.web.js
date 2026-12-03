@@ -7,8 +7,18 @@ export async function pedirPermissaoLembretes() {
 
 export async function cancelarLembrete() {}
 
+export async function cancelarTodosLembretes() {}
+
 export async function agendarLembrete() {
   return { agendado: false, motivo: 'web' };
 }
 
+export async function situacaoLembrete() {
+  return { situacao: 'web' };
+}
+
 export async function sincronizarLembretes() {}
+
+export function aoTocarNoLembrete() {
+  return () => {};
+}
