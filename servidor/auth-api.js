@@ -28,7 +28,9 @@ const PORTA = 3001;
 // "Banco" de usuarios da clinica. Em producao: hash da senha, nunca o texto.
 const USUARIOS = [
   { id: 1, email: 'recepcao@clinica.com', senha: 'clinica123', nome: 'Recepção', perfil: 'recepcao' },
-  { id: 2, email: 'joao@clinica.com',     senha: 'medico123',  nome: 'Dr. João de Oliveira', perfil: 'medico' },
+  // medicoId liga o login do médico ao cadastro dele em /medicos do json-server
+  // (os dois cadastros têm ids próprios). É por ele que a agenda do médico filtra.
+  { id: 2, email: 'joao@clinica.com',     senha: 'medico123',  nome: 'Dr. João de Oliveira', perfil: 'medico', medicoId: 'joao-oliveira' },
   { id: 3, email: 'fernanda@clinica.com', senha: 'paciente123', nome: 'Fernanda Lima', perfil: 'paciente' },
 ];
 
@@ -68,6 +70,12 @@ function lerCorpo(req) {
   });
 }
 
+// O que o app pode saber do usuário (nunca a senha). medicoId só existe para médicos.
+function dadosPublicos(usuario) {
+  const { id, nome, perfil, medicoId } = usuario;
+  return medicoId ? { id, nome, perfil, medicoId } : { id, nome, perfil };
+}
+
 function usuarioDoToken(req) {
   const cabecalho = req.headers['authorization'] || '';
   const token = cabecalho.startsWith('Bearer ') ? cabecalho.slice(7) : null;
@@ -101,7 +109,7 @@ const servidor = http.createServer(async (req, res) => {
     SESSOES.set(token, usuario.id);
     return json(res, 200, {
       token,
-      usuario: { id: usuario.id, nome: usuario.nome, perfil: usuario.perfil },
+      usuario: dadosPublicos(usuario),
     });
   }
 
@@ -112,7 +120,7 @@ const servidor = http.createServer(async (req, res) => {
       return json(res, 401, { erro: 'Token ausente ou inválido.' });
     }
     if (req.url === '/perfil') {
-      return json(res, 200, { id: usuario.id, nome: usuario.nome, perfil: usuario.perfil });
+      return json(res, 200, dadosPublicos(usuario));
     }
     return json(res, 200, MEDICOS);
   }

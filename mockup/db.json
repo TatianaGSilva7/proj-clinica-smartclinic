@@ -1,6 +1,14 @@
 {
   "consultas": [
     {
+      "id": "4",
+      "usuarioId": 3,
+      "medicoId": "joao-oliveira",
+      "dataHora": "2026-12-08T09:00:00",
+      "status": "Confirmada",
+      "lembreteUmaHora": true
+    },
+    {
       "id": "1",
       "usuarioId": 3,
       "medicoId": "4",
@@ -31,6 +39,13 @@
     }
   ],
   "medicos": [
+    {
+      "id": "joao-oliveira",
+      "nome": "Dr. João de Oliveira",
+      "especialidade": "Cardiologista",
+      "crm": "12345/MG",
+      "unidade": "Unidade Centro · Sala 201"
+    },
     {
       "id": "rafael-costa",
       "nome": "Dr. Rafael A. Costa",
@@ -138,6 +153,20 @@
     }
   ],
   "horarios": [
+    {
+      "id": "6",
+      "medicoId": "joao-oliveira",
+      "diaSemana": "Terça-feira",
+      "horaInicio": "08:00",
+      "horaFim": "12:00"
+    },
+    {
+      "id": "7",
+      "medicoId": "joao-oliveira",
+      "diaSemana": "Quinta-feira",
+      "horaInicio": "08:00",
+      "horaFim": "12:00"
+    },
     {
       "id": "1",
       "medicoId": "rafael-costa",

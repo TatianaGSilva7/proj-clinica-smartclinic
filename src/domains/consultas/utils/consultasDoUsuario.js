@@ -2,17 +2,21 @@ import { obterUsuario } from '../../../api/sessao';
 import { buscarPerfil } from '../../login/services/authService';
 import { estaCancelada } from './formatacao';
 
-// Id de quem está logado: primeiro o usuário salvo no login (local, sem rede);
+// Quem está logado: primeiro o usuário salvo no login (local, sem rede);
 // se não houver (sessão antiga), pergunta à API de auth. null = não sabemos quem é.
-export async function idUsuarioLogado() {
+// Devolve { id, nome, perfil } e, para médicos, medicoId.
+export async function usuarioLogado() {
   const salvo = await obterUsuario();
-  if (salvo?.id != null) return salvo.id;
+  if (salvo?.id != null) return salvo;
   try {
-    const perfil = await buscarPerfil();
-    return perfil?.id ?? null;
+    return (await buscarPerfil()) ?? null;
   } catch {
     return null;
   }
+}
+
+export async function idUsuarioLogado() {
+  return (await usuarioLogado())?.id ?? null;
 }
 
 // Próxima consulta futura e ativa DESTE usuário, ou null.

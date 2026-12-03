@@ -11,6 +11,7 @@ import { useUsuario } from '../../login/hooks/useUsuario';
 import { useMedicos } from '../../medicos/hooks/useMedicos';
 import { AcoesRapidas } from '../components/AcoesRapidas';
 import { AgendarConsulta } from '../components/AgendarConsulta';
+import { AtalhoAgendaMedico } from '../components/AtalhoAgendaMedico';
 import { CabecalhoHome } from '../components/CabecalhoHome';
 import { Especialidades } from '../components/Especialidades';
 import { ProximaConsulta } from '../components/ProximaConsulta';
@@ -54,6 +55,9 @@ export function Home({ navigation }) {
           temAviso={Boolean(proxima)}
           onAvisos={abrirAvisos}
         />
+        {usuario?.perfil === 'medico' && (
+          <AtalhoAgendaMedico onPress={() => navigation.navigate('AgendaMedico')} />
+        )}
         <ProximaConsulta
           consulta={proxima}
           medico={medico}
