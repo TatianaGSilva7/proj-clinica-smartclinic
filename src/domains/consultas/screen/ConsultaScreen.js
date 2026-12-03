@@ -5,6 +5,7 @@ import { Bluetooth, CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, Navi
 import { SessaoExpirada } from '../../../api/http';
 import { avisar, confirmar } from '../../../components/confirmar';
 import { cores, sombra } from '../../../theme/cores';
+import { cancelarLembrete } from '../../../services/lembretes';
 import { MapaPrevia } from '../../clinica/components/MapaPrevia';
 import { useDistanciaClinica } from '../../clinica/hooks/useDistanciaClinica';
 import { CLINICA, ENDERECO_CLINICA, urlRotaClinica } from '../../clinica/services/clinicaService';
@@ -64,6 +65,7 @@ export function ConsultaScreen({ navigation, route }) {
     setCancelando(true);
     try {
       setConsulta(await cancelarConsulta(consulta));
+      await cancelarLembrete(consulta.id);
     } catch (e) {
       if (e instanceof SessaoExpirada) return encerrarSessao('Sessão expirada');
       avisar('Não foi possível cancelar', 'Verifique sua conexão e tente novamente.');

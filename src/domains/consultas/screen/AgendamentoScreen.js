@@ -6,6 +6,7 @@ import { buscarMedicos } from '../../medicos/services/medicosService';
 import { atualizarConsulta, buscarConsultas, buscarHorarios, cancelarConsulta, criarConsulta } from '../services/consultasService';
 import { estaCancelada } from '../utils/formatacao';
 import { idUsuarioLogado } from '../utils/consultasDoUsuario';
+import { agendarLembrete, cancelarLembrete } from '../../../services/lembretes';
 
 const roxo = '#3430AD';
 const especialidades = {
@@ -153,6 +154,7 @@ export function AgendamentoScreen({ navigation, route }) {
         try {
           const cancelada = await cancelarConsulta(original);
           atualizadas = atualizadas.map((c) => (c.id === cancelada.id ? cancelada : c));
+          await cancelarLembrete(original.id);
         } catch {
           setErro('Nova consulta confirmada, mas não foi possível cancelar a anterior. Cancele-a em Minhas consultas.');
         }
@@ -160,11 +162,29 @@ export function AgendamentoScreen({ navigation, route }) {
 
       setDados((atual) => ({ ...atual, consultas: atualizadas }));
       setConfirmada(consulta);
+      await aplicarLembrete(consulta);
     } catch {
       setErro('Não foi possível confirmar a consulta. Tente novamente.');
     } finally {
       requisicaoEmCurso.current = false;
       setSalvando(false);
+    }
+  }
+
+  // Liga ou desliga a notificação no aparelho conforme a preferência salva na consulta.
+  // Falhar aqui não desfaz o agendamento: só avisa o paciente.
+  async function aplicarLembrete(consulta) {
+    try {
+      if (!consulta.lembreteUmaHora) {
+        await cancelarLembrete(consulta.id);
+        return;
+      }
+      const { agendado, motivo } = await agendarLembrete(consulta, medico?.nome);
+      if (!agendado && motivo === 'sem-permissao') {
+        setErro('Consulta confirmada. Para receber o lembrete, permita as notificações do SmartClinic nas configurações do aparelho.');
+      }
+    } catch {
+      setErro('Consulta confirmada, mas não foi possível agendar o lembrete no aparelho.');
     }
   }
 
@@ -176,6 +196,7 @@ export function AgendamentoScreen({ navigation, route }) {
     try {
       const atualizada = await atualizarConsulta(confirmada.id, { ...confirmada, lembreteUmaHora: valor });
       setConfirmada(atualizada);
+      await aplicarLembrete(atualizada);
     } catch {
       setErro('Não foi possível salvar a preferência de lembrete.');
     } finally {
