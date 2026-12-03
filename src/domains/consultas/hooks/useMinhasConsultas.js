@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { SessaoExpirada } from '../../../api/http';
+import { cancelarLembrete, sincronizarLembretes } from '../../../services/lembretes';
 import { useEncerrarSessao } from '../../login/hooks/useEncerrarSessao';
 import { buscarMedicos } from '../../medicos/services/medicosService';
 import { buscarConsultas, cancelarConsulta } from '../services/consultasService';
@@ -27,6 +28,11 @@ export function useMinhasConsultas() {
         idUsuarioLogado(),
       ]);
       setDados({ consultas, medicos, usuarioId });
+      // Mantém os lembretes do aparelho em dia com o servidor (ex.: consulta
+      // cancelada pela recepção). Falhar aqui não impede de mostrar a lista.
+      const minhas = consultas.filter((c) => usuarioId != null && String(c.usuarioId) === String(usuarioId));
+      const nomeDoMedico = (c) => medicos.find((m) => String(m.id) === String(c.medicoId))?.nome;
+      sincronizarLembretes(minhas, nomeDoMedico).catch(() => {});
     } catch (e) {
       if (e instanceof SessaoExpirada) {
         encerrarSessao('Sessão expirada');
@@ -66,6 +72,7 @@ export function useMinhasConsultas() {
     try {
       const { medico, ...semMedico } = consulta;
       const atualizada = await cancelarConsulta(semMedico);
+      await cancelarLembrete(consulta.id);
       setDados((atual) => ({
         ...atual,
         consultas: atual.consultas.map((c) => (c.id === atualizada.id ? atualizada : c)),
