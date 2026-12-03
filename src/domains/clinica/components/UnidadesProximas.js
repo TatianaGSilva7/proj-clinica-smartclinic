@@ -13,6 +13,7 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { MapPin, Navigation } from "lucide-react-native";
 import { CLINICA, ENDERECO_CLINICA, urlMapaClinica } from "../services/clinicaService";
 import { useLocalizacaoClinica } from "../hooks/useLocalizacaoClinica";
+import { MapaClinica } from "./MapaClinica";
 
 export function UnidadesProximas({ visivel, onFechar }) {
     const { localizacao, carregando, erro, buscarLocalizacao } = useLocalizacaoClinica(visivel);
@@ -88,10 +89,7 @@ export function UnidadesProximas({ visivel, onFechar }) {
                         )}
 
                         {!carregando && localizacao && (
-                            <View style={styles.coordenadas}>
-                                <Text style={styles.texto}>Latitude: {localizacao.latitude.toFixed(6)}</Text>
-                                <Text style={styles.texto}>Longitude: {localizacao.longitude.toFixed(6)}</Text>
-                            </View>
+                            <MapaClinica localizacao={localizacao} altura={320} />
                         )}
                     </View>
 
@@ -101,7 +99,7 @@ export function UnidadesProximas({ visivel, onFechar }) {
                         accessibilityRole="link"
                         style={({ pressed }) => [styles.rodape, pressed && styles.pressed]}
                     >
-                        <Text style={styles.credito}>Dados de localização © colaboradores do OpenStreetMap</Text>
+                        <Text style={styles.credito}>Mapa e dados de localização © colaboradores do OpenStreetMap</Text>
                     </Pressable>
                 </SafeAreaView>
             </SafeAreaProvider>
@@ -164,10 +162,6 @@ const styles = StyleSheet.create({
         alignItems: "center",
         gap: 10,
         paddingVertical: 10,
-    },
-    coordenadas: {
-        gap: 4,
-        paddingHorizontal: 4,
     },
     texto: { fontSize: 14, color: "#111111" },
     aviso: { fontSize: 14, color: "#B45309", textAlign: "center" },

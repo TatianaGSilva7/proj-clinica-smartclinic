@@ -33,6 +33,14 @@ export function urlRotaClinica(localizacao) {
     return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}`;
 }
 
+// Mapa público do OpenStreetMap para embutir no app (WebView/iframe), centrado na
+// clínica e com o marcador no ponto. "delta" é a margem em graus (~550 m).
+export function urlMapaEmbutido({ latitude, longitude }, delta = 0.005) {
+    const bbox = [longitude - delta, latitude - delta, longitude + delta, latitude + delta].join(',');
+    return `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}`
+        + `&layer=mapnik&marker=${latitude},${longitude}`;
+}
+
 // Distância em linha reta (fórmula de Haversine), em km.
 export function distanciaKm(origem, destino) {
     const rad = (graus) => (graus * Math.PI) / 180;
