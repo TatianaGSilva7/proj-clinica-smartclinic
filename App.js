@@ -17,6 +17,7 @@ import { AgendaMedicoScreen } from './src/domains/consultas/screen/AgendaMedicoS
 import { CadastrosScreen } from './src/domains/cadastros/screens/CadastrosScreen';
 import { CadastroScreen } from './src/domains/cadastros/screens/CadastroScreen';
 import { PerfilScreen } from './src/domains/perfil/screens/PerfilScreen';
+import { LimiteDeErro } from './src/components/LimiteDeErro';
 
 const Stack = createStackNavigator();
 
@@ -29,30 +30,35 @@ export default function App() {
   // (login, logout, sessão expirada) aponta para uma rota que existe.
   // Quem decide entre biometria e e-mail/senha é a LoginBiometrico, que
   // confere o cofre ao abrir e manda para o Login se não houver sessão.
+  //
+  // LimiteDeErro por fora de tudo: um componente que quebre ao desenhar mostra
+  // "Algo deu errado / Tentar de novo" em vez de tela branca ou stack trace.
   return (
-    <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName={Platform.OS === 'web' ? 'Login' : 'LoginBiometrico'}
-        screenOptions={{ headerShown: false }}
-      >
-        <Stack.Screen name="LoginBiometrico" component={LoginBiometrico} />
-        <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="Home" component={Home} />
-        <Stack.Screen
-          name="Medicos"
-          component={MedicosScreen}
-          options={{ headerShown: true, title: 'Médicos', headerRight: () => <BotaoSair /> }}
-        />
-        <Stack.Screen name="Consulta" component={ConsultaScreen} />
-        <Stack.Screen name="Agendamento" component={AgendamentoScreen} />
-        <Stack.Screen name="SinaisVitais" component={SinaisVitaisScreen} />
-        <Stack.Screen name="AgendaMedico" component={AgendaMedicoScreen} />
-        <Stack.Screen name="Cadastros" component={CadastrosScreen} />
-        <Stack.Screen name="Cadastro" component={CadastroScreen} />
-        {/* Abas da barra inferior: sem animação, para parecer troca de aba e não nova tela. */}
-        <Stack.Screen name="MinhasConsultas" component={MinhasConsultasScreen} options={{ animation: 'none' }} />
-        <Stack.Screen name="Perfil" component={PerfilScreen} options={{ animation: 'none' }} />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <LimiteDeErro>
+      <NavigationContainer>
+        <Stack.Navigator
+          initialRouteName={Platform.OS === 'web' ? 'Login' : 'LoginBiometrico'}
+          screenOptions={{ headerShown: false }}
+        >
+          <Stack.Screen name="LoginBiometrico" component={LoginBiometrico} />
+          <Stack.Screen name="Login" component={LoginScreen} />
+          <Stack.Screen name="Home" component={Home} />
+          <Stack.Screen
+            name="Medicos"
+            component={MedicosScreen}
+            options={{ headerShown: true, title: 'Médicos', headerRight: () => <BotaoSair /> }}
+          />
+          <Stack.Screen name="Consulta" component={ConsultaScreen} />
+          <Stack.Screen name="Agendamento" component={AgendamentoScreen} />
+          <Stack.Screen name="SinaisVitais" component={SinaisVitaisScreen} />
+          <Stack.Screen name="AgendaMedico" component={AgendaMedicoScreen} />
+          <Stack.Screen name="Cadastros" component={CadastrosScreen} />
+          <Stack.Screen name="Cadastro" component={CadastroScreen} />
+          {/* Abas da barra inferior: sem animação, para parecer troca de aba e não nova tela. */}
+          <Stack.Screen name="MinhasConsultas" component={MinhasConsultasScreen} options={{ animation: 'none' }} />
+          <Stack.Screen name="Perfil" component={PerfilScreen} options={{ animation: 'none' }} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </LimiteDeErro>
   );
 }

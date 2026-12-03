@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 import { login } from '../services/authService';
 import { estaLogado } from '../../../api/sessao';
+import { mensagemAmigavel } from '../../../api/erros';
 
 export function useLogin(onLoginSuccess, onUsarBiometria) {
   const [email, setEmail] = useState('');
@@ -25,7 +26,7 @@ export function useLogin(onLoginSuccess, onUsarBiometria) {
       if (e.status === 401) {
         setErro('E-mail ou senha inválidos');
       } else {
-        setErro(e.message);
+        setErro(mensagemAmigavel(e, 'Não foi possível entrar agora. Tente novamente.'));
       }
     } finally {
       setEntrando(false);

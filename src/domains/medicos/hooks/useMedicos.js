@@ -7,6 +7,7 @@ import {
   excluirMedico,
 } from '../services/medicosService.js';
 import { SessaoExpirada } from '../../../api/http';
+import { mensagemAmigavel } from '../../../api/erros';
 import { useEncerrarSessao } from '../../login/hooks/useEncerrarSessao';
 
 // Estado inicial do formulário (também usado para "limpar" depois de salvar).
@@ -43,7 +44,7 @@ export function useMedicos() {
       setMedicos(dados);
     } catch (e) {
       if (sessaoExpirou(e)) return;
-      setErro(e.message);
+      setErro(mensagemAmigavel(e, 'Não foi possível carregar os médicos.'));
     } finally {
       setCarregando(false);
     }
@@ -82,8 +83,9 @@ export function useMedicos() {
       await buscarMedicos();
     } catch (e) {
       if (sessaoExpirou(e)) return;
-      setErro(e.message);
-      Alert.alert('Não foi possível salvar', e.message);
+      const mensagem = mensagemAmigavel(e, 'Confira os dados e tente novamente.');
+      setErro(mensagem);
+      Alert.alert('Não foi possível salvar', mensagem);
     } finally {
       // finally roda com sucesso OU com erro: o botão nunca fica travado.
       setSalvando(false);
@@ -115,7 +117,7 @@ export function useMedicos() {
             await buscarMedicos();
           } catch (e) {
             if (sessaoExpirou(e)) return;
-            Alert.alert('Erro', e.message);
+            Alert.alert('Não foi possível excluir', mensagemAmigavel(e, 'Tente novamente.'));
           }
         },
       },
