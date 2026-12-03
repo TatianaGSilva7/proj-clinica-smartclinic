@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BarraNavegacao } from '../../../components/BarraNavegacao';
@@ -6,6 +6,7 @@ import { cores } from '../../../theme/tema';
 import { emBreve } from '../../../utils/emBreve';
 import { UnidadesProximas } from '../../clinica/components/UnidadesProximas';
 import { useConsultas } from '../../consultas/hooks/useConsultas';
+import { ativarSincronizacaoAgenda } from '../../consultas/services/sincronizacaoAgenda';
 import { formatarDataHora } from '../../consultas/utils/formatarConsulta';
 import { useUsuario } from '../../login/hooks/useUsuario';
 import { useMedicos } from '../../medicos/hooks/useMedicos';
@@ -23,6 +24,10 @@ export function Home({ navigation }) {
   // Os médicos vêm daqui e descem para os componentes: uma busca só por tela.
   const { medicos } = useMedicos();
   const [verUnidades, setVerUnidades] = useState(false);
+
+  // A Home é a primeira tela depois do login: daqui em diante a agenda passa a
+  // ser sincronizada em segundo plano (desligada de novo ao sair da conta).
+  useEffect(() => { ativarSincronizacaoAgenda(); }, []);
 
   // String() nos dois lados: o json-server mistura id numérico e textual.
   const medico = proxima && medicos.find((m) => String(m.id) === String(proxima.medicoId));
