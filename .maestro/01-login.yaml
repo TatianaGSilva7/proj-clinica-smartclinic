@@ -1,0 +1,23 @@
+# Login: credencial inválida mostra erro; válida leva à Home com o nome.
+appId: ${APP_ID}
+name: Login com e-mail e senha
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Bem-vindo de volta"
+    timeout: 15000
+- tapOn: "seuemail@exemplo.com"
+- inputText: "fernanda@clinica.com"
+- tapOn: "Sua senha"
+- inputText: "senha-errada"
+- hideKeyboard
+- tapOn: "Entrar"
+- assertVisible: "E-mail ou senha inválidos"
+
+- runFlow:
+    file: _login.yaml
+    env:
+      EMAIL: fernanda@clinica.com
+      SENHA: paciente123
+- assertVisible: "Olá, Fernanda"

@@ -1,0 +1,23 @@
+# Sair da conta volta ao login e não deixa a sessão aberta.
+appId: ${APP_ID}
+name: Sair da conta
+---
+- runFlow:
+    file: _login.yaml
+    env:
+      EMAIL: fernanda@clinica.com
+      SENHA: paciente123
+
+- tapOn: "Perfil"
+- tapOn: "Sair da conta"
+- tapOn: "Sair"
+- extendedWaitUntil:
+    visible: "Bem-vindo de volta"
+    timeout: 10000
+
+# Reabrindo o app sem limpar dados, continua no login (sem sessão salva).
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Bem-vindo de volta"
+    timeout: 15000

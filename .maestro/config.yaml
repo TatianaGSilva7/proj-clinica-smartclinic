@@ -1,0 +1,12 @@
+# Configuração do Maestro (testes end-to-end). Os arquivos com "_" na frente
+# são subfluxos e não rodam sozinhos.
+flows:
+  - "0*.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 01-login
+    - 02-agendar-e-cancelar
+    - 03-agenda-medico
+    - 04-cadastro-especialidade
+    - 05-sair
