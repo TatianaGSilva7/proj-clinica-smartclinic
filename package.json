@@ -8,6 +8,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "mock-api": "npx json-server --watch mockup/db.json --port 3000",
+    "mock-api:volume": "node servidor/gerar-consultas.js && npx json-server --watch mockup/db-volume.json --port 3000",
     "auth-api": "node servidor/auth-api.js",
     "gateway": "node servidor/gateway-sms.js"
   },

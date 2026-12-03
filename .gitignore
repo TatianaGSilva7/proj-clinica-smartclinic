@@ -37,6 +37,9 @@ yarn-error.*
 # credencial do Google Play para o eas submit (segredo, nunca no Git)
 google-play-service-account.json
 
+# massa de dados gerada por servidor/gerar-consultas.js (npm run mock-api:volume)
+mockup/db-volume.json
+
 # typescript
 *.tsbuildinfo
 

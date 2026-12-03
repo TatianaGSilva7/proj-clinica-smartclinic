@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CalendarClock, ChevronLeft, ChevronRight, Stethoscope, Tags, Users } from 'lucide-react-native';
 import { cores, sombra } from '../../../theme/cores';
+import { CartaoConflitos } from '../../consultas/components/CartaoConflitos';
 
 // Hub de cadastros da recepção. Médicos já tinham tela própria (MedicosScreen);
 // os demais usam a CadastroScreen genérica.
@@ -38,6 +39,8 @@ export function CadastrosScreen({ navigation }) {
             <ChevronRight size={20} color={cores.roxo} />
           </Pressable>
         ))}
+        <Text style={styles.secao}>Verificações</Text>
+        <CartaoConflitos />
       </ScrollView>
     </SafeAreaView>
   );
@@ -57,4 +60,5 @@ const styles = StyleSheet.create({
   nome: { fontSize: 15, fontWeight: '700', color: cores.texto },
   secundario: { fontSize: 13, color: cores.textoSecundario },
   pressionado: { opacity: 0.6 },
+  secao: { marginTop: 8, fontSize: 13, fontWeight: '700', color: cores.textoSecundario, textTransform: 'uppercase', letterSpacing: 0.5 },
 });
