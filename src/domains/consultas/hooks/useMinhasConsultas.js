@@ -5,7 +5,7 @@ import { cancelarLembrete, sincronizarLembretes } from '../../../services/lembre
 import { useEncerrarSessao } from '../../login/hooks/useEncerrarSessao';
 import { buscarMedicos } from '../../medicos/services/medicosService';
 import { buscarConsultas, cancelarConsulta } from '../services/consultasService';
-import { avisarPorSms } from '../services/smsConsulta';
+import { descreverEnvioSms, pedirEnvioPeloServidor } from '../../../services/sms';
 import { idUsuarioLogado } from '../utils/consultasDoUsuario';
 import { estaCancelada } from '../utils/formatacao';
 
@@ -17,6 +17,8 @@ export function useMinhasConsultas() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(null);
   const [cancelando, setCancelando] = useState(null);
+  // Frase sobre o SMS do último cancelamento, mostrada acima da lista.
+  const [avisoSms, setAvisoSms] = useState(null);
   const emCurso = useRef(false);
 
   const carregar = useCallback(async () => {
@@ -74,7 +76,10 @@ export function useMinhasConsultas() {
       const { medico, ...semMedico } = consulta;
       const atualizada = await cancelarConsulta(semMedico);
       await cancelarLembrete(consulta.id);
-      avisarPorSms('cancelamento', consulta, medico?.nome); // sem await: não segura a lista
+      // Sem await: a lista não espera o SMS; o aviso se atualiza quando o servidor responder.
+      setAvisoSms(descreverEnvioSms('cancelamento', null));
+      pedirEnvioPeloServidor(consulta.id, 'cancelamento')
+        .then((resultado) => setAvisoSms(descreverEnvioSms('cancelamento', resultado)));
       setDados((atual) => ({
         ...atual,
         consultas: atual.consultas.map((c) => (c.id === atualizada.id ? atualizada : c)),
@@ -93,5 +98,5 @@ export function useMinhasConsultas() {
     }
   }, []);
 
-  return { proximas, anteriores, carregando, erro, cancelando, carregar, cancelar };
+  return { proximas, anteriores, carregando, erro, cancelando, avisoSms, carregar, cancelar };
 }

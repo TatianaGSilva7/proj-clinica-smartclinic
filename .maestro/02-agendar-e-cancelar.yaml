@@ -1,6 +1,6 @@
 # Paciente agenda uma consulta com o Dr. Rafael (atende quarta 14h-18h no mock),
 # confere a confirmação e depois cancela pela lista "Minhas consultas".
-# Pré-requisito: mock-api, auth-api e sms-api no ar (npm run mock-api / auth-api / sms-api).
+# Pré-requisito: mock-api, auth-api e gateway no ar (npm run mock-api / auth-api / gateway).
 appId: ${APP_ID}
 name: Agendar e cancelar consulta
 ---
@@ -26,7 +26,10 @@ name: Agendar e cancelar consulta
     visible: "Consulta agendada!"
     timeout: 15000
 - assertVisible: "SMS de confirmação"
-- assertVisible: "Enviado para .*"
+# O SMS é pedido depois da confirmação: espera a resposta do servidor.
+- extendedWaitUntil:
+    visible: "SMS de confirmação enfileirado para .*"
+    timeout: 10000
 
 - tapOn: "Voltar ao início"
 - tapOn: "Consultas"
@@ -38,5 +41,8 @@ name: Agendar e cancelar consulta
     index: 0
 # Confirmação do sistema (Alert).
 - tapOn: "Cancelar consulta"
+- extendedWaitUntil:
+    visible: "SMS de cancelamento enfileirado para .*"
+    timeout: 10000
 - tapOn: "Anteriores"
 - assertVisible: "Cancelada"

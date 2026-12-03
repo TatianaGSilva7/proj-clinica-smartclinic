@@ -108,7 +108,7 @@ alguns destes itens.
 - `react-native-svg` e `lucide-react-native` — gráficos e ícones
 - API RESTful da clínica (mock local via `json-server` durante o desenvolvimento), API
   de autenticação mock (`servidor/auth-api.js`) e gateway de SMS simulado
-  (`servidor/sms-api.js`), ambos em Node puro, sem dependências
+  (`servidor/gateway-sms.js`), ambos em Node puro, sem dependências
 - [Maestro](https://maestro.mobile.dev) — testes end-to-end (`.maestro/`)
 - EAS Build/Submit — build de produção e envio às lojas (`eas.json`)
 
@@ -119,7 +119,7 @@ alguns destes itens.
 | Nominatim (OpenStreetMap) | Geocodificar o endereço da clínica (coordenadas) | `src/api/geocoding.js` |
 | OpenStreetMap (mapa embutido) | Mapa da clínica dentro do app | `src/domains/clinica/components/MapaClinica.js` |
 | Google Maps (link) | **Abrir rota** / **Abrir no mapa** no app de mapas do celular | `src/domains/clinica/services/clinicaService.js` |
-| Gateway de SMS | Confirmação, reagendamento e cancelamento por SMS (simulado por `servidor/sms-api.js`) | `src/api/sms.js` |
+| Gateway de SMS | Confirmação, reagendamento e cancelamento por SMS (simulado por `servidor/gateway-sms.js`). O app pede à `auth-api` (`POST /consultas/:id/sms`), que monta o texto e chama o gateway: o app nunca fala com o gateway | `src/services/sms.js` |
 
 Todos passam por `src/api/httpExterno.js` (timeout e sem o token da clínica), exceto os
 links e o mapa embutido, que são abertos pelo próprio sistema/WebView. O lembrete é uma
@@ -157,9 +157,10 @@ cp .env.example .env   # depois troque SEU_IP pelo seu IP
 
 ```env
 EXPO_PUBLIC_API_URL=http://SEU_IP:3000    # json-server (CRUD)
-EXPO_PUBLIC_AUTH_URL=http://SEU_IP:3001   # auth-api (login)
-EXPO_PUBLIC_SMS_URL=http://SEU_IP:3002    # sms-api (gateway de SMS simulado)
+EXPO_PUBLIC_AUTH_URL=http://SEU_IP:3001   # auth-api (login e pedidos de SMS)
 ```
+
+O gateway de SMS (porta 3002) não entra no `.env`: quem fala com ele é a `auth-api`.
 
 O `src/api/config.js` lê essas variáveis (sem `.env`, usa `localhost`). Depois de alterar o
 `.env`, reinicie o Expo com `npx expo start --clear`: as variáveis são lidas na geração do
@@ -183,7 +184,7 @@ Cada comando em um terminal separado, mantidos abertos enquanto o app estiver em
 ```bash
 npm run mock-api   # json-server com mockup/db.json, porta 3000
 npm run auth-api   # API de autenticação (servidor/auth-api.js), porta 3001
-npm run sms-api    # gateway de SMS simulado (servidor/sms-api.js), porta 3002
+npm run gateway    # gateway de SMS simulado (servidor/gateway-sms.js), porta 3002
 ```
 
 Usuários de teste da API de autenticação:
@@ -195,8 +196,9 @@ Usuários de teste da API de autenticação:
 | Paciente | `fernanda@clinica.com` | `paciente123` | tem consultas no mock e telefone para SMS |
 
 Os tokens ficam em memória: reiniciar o `auth-api` encerra todas as sessões (saia e entre
-de novo no app). Os SMS "enviados" aparecem no terminal do `sms-api` e em
-`GET http://localhost:3002/mensagens`.
+de novo no app). Os SMS "enviados" aparecem no terminal do `gateway` e em
+`GET http://localhost:3002/mensagens`. O app mostra "enfileirado", e não "entregue":
+o gateway só aceitou a mensagem; a entrega acontece depois (simulada em 4 s).
 
 ## Como executar
 

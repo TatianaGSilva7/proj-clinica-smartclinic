@@ -14,8 +14,7 @@
       "android": { "buildType": "apk" },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api-homologacao.smartclinic.example",
-        "EXPO_PUBLIC_AUTH_URL": "https://api-homologacao.smartclinic.example",
-        "EXPO_PUBLIC_SMS_URL": "https://api-homologacao.smartclinic.example/sms"
+        "EXPO_PUBLIC_AUTH_URL": "https://api-homologacao.smartclinic.example"
       }
     },
     "production": {
@@ -23,8 +22,7 @@
       "android": { "buildType": "app-bundle" },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.smartclinic.example",
-        "EXPO_PUBLIC_AUTH_URL": "https://api.smartclinic.example",
-        "EXPO_PUBLIC_SMS_URL": "https://api.smartclinic.example/sms"
+        "EXPO_PUBLIC_AUTH_URL": "https://api.smartclinic.example"
       }
     }
   },

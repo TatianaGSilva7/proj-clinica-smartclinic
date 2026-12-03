@@ -12,7 +12,7 @@ cancelar consulta, agenda do médico, cadastro da recepção e sair da conta.
    O Expo Go não serve aqui, porque o Maestro abre o app pelo pacote
    (`br.com.smartclinic.app`).
 3. As APIs simuladas no ar, cada uma num terminal:
-   `npm run mock-api`, `npm run auth-api` e `npm run sms-api`.
+   `npm run mock-api`, `npm run auth-api` e `npm run gateway`.
 
 ## Rodando
 
