@@ -1,0 +1,40 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": { "buildType": "apk" }
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://api-homologacao.smartclinic.example",
+        "EXPO_PUBLIC_AUTH_URL": "https://api-homologacao.smartclinic.example",
+        "EXPO_PUBLIC_SMS_URL": "https://api-homologacao.smartclinic.example/sms"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "android": { "buildType": "app-bundle" },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://api.smartclinic.example",
+        "EXPO_PUBLIC_AUTH_URL": "https://api.smartclinic.example",
+        "EXPO_PUBLIC_SMS_URL": "https://api.smartclinic.example/sms"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "./google-play-service-account.json",
+        "track": "internal"
+      },
+      "ios": {}
+    }
+  }
+}

@@ -40,30 +40,34 @@ alguns destes itens.
 
 - [x] Protótipo wireframe das interfaces da aplicação (Figma) 
 - [x] Projeto do aplicativo configurado e versionado no Git 
-- [ ] Cadastro de foto de perfil (paciente e médico) via câmera do dispositivo 
+- [x] Cadastro de foto de perfil (paciente e médico) via câmera do dispositivo 
 - [x] Login com biometria implementado para médico/recepção 
-- [ ] Geolocalização (GPS) com cálculo de distância/tempo até a clínica 
-- [ ] Importação de sinais vitais de um periférico via Bluetooth antes da consulta
-- [ ] Implementação das interfaces de listagem (leitura) para pacientes, médicos,
+- [x] Geolocalização (GPS) com cálculo de distância/tempo até a clínica 
+- [x] Importação de sinais vitais de um periférico via Bluetooth antes da consulta
+      (modo simulado por padrão — ver [Como executar](#como-executar))
+- [x] Implementação das interfaces de listagem (leitura) para pacientes, médicos,
       especialidades e horários, consumindo a API RESTful
-- [ ] Operações de escrita (cadastro/edição/exclusão) para pacientes, médicos,
+- [x] Operações de escrita (cadastro/edição/exclusão) para pacientes, médicos,
       especialidades e horários 
 - [x] Integração inicial com os endpoints de usuários e login, via HTTPS
       (mock local em HTTP — ver [Segurança da comunicação](#segurança-da-comunicação-http--https))
-- [ ] Identificação dos recursos que dependem de Web Services de terceiros
-- [ ] Notificação local/push como lembrete de consulta agendada
+- [x] Identificação dos recursos que dependem de Web Services de terceiros
+      (ver [Web Services de terceiros](#web-services-de-terceiros))
+- [x] Notificação local/push como lembrete de consulta agendada (notificação local)
 - [ ] Processamento multithread para tarefas pesadas não travarem a interface
-- [ ] Sincronização da agenda em segundo plano (tarefa/serviço background)
-- [ ] Mapa exibindo a localização da clínica dentro do aplicativo
-- [ ] Confirmação/cancelamento de consulta enviado por SMS
-- [ ] Funcionalidade de agendamento de consultas (paciente)
-- [ ] Funcionalidade de listagem das consultas agendadas
-- [ ] Funcionalidade de cancelamento de consulta
-- [ ] Funcionalidade de visualização de agenda para o médico
-- [ ] Aplicação com testes end-to-end rodando com sucesso 
-- [ ] Documentação do sistema — guia do usuário e técnica 
+      (a sincronização roda fora da thread da interface; falta tarefa pesada dedicada)
+- [x] Sincronização da agenda em segundo plano (tarefa/serviço background)
+- [x] Mapa exibindo a localização da clínica dentro do aplicativo
+- [x] Confirmação/cancelamento de consulta enviado por SMS (gateway simulado)
+- [x] Funcionalidade de agendamento de consultas (paciente)
+- [x] Funcionalidade de listagem das consultas agendadas
+- [x] Funcionalidade de cancelamento de consulta
+- [x] Funcionalidade de visualização de agenda para o médico
+- [ ] Aplicação com testes end-to-end rodando com sucesso
+      (fluxos escritos em `.maestro/`; falta executar num build de desenvolvimento)
+- [x] Documentação do sistema — [guia do usuário](Docs/GUIA_DO_USUARIO.md) e técnica (este README)
 - [ ] Build de produção gerado e documentação dos passos de publicação nas lojas (App
-      Store/Google Play)
+      Store/Google Play) — passos em [Docs/PUBLICACAO.md](Docs/PUBLICACAO.md); falta gerar o build
 - [ ] Versão final do aplicativo pronta para apresentação 
 
 ## Telas principais
@@ -74,14 +78,17 @@ alguns destes itens.
 |---|---|---|
 | Login biométrico | Tela inicial do app. Confere sensor, biometria cadastrada e token no cofre; com os três, libera a sessão salva pela digital. A biometria não autentica na API: só destranca o token já guardado. Link **Entrar com e-mail e senha** sempre visível. | Home (digital confirmada), Login (sem sessão ou pelo link) |
 | Login | E-mail e senha; envia `POST /login` e guarda o token no armazenamento seguro. | Home |
-| Médicos | Listagem de médicos e formulário de cadastro/edição/exclusão (CRUD). Botão **Sair** no cabeçalho. Tela inicial quando já há sessão. | Login (ao sair ou quando a sessão expira) |
-| Minhas consultas | Abas **Próximas** e **Anteriores** com as consultas do usuário, selo de status e cancelamento (com confirmação). Botão **+** abre o agendamento. | Detalhes da consulta, Agendamento |
-| Detalhes da consulta | Médico, data, hora e unidade; prévia do trajeto com distância e tempo estimados pelo GPS; **Abrir rota** no app de mapas; **Reagendar** e **Cancelar consulta**. | Sinais vitais, Agendamento, Minhas consultas |
-| Sinais vitais | Busca e conecta o aparelho Bluetooth (simulado por padrão), mostra frequência cardíaca ao vivo, oxigênio, temperatura e pressão, e importa para o prontuário (`POST /sinais-vitais`). Inserção manual como alternativa. | Tela anterior |
+| Home | Saudação, **Próxima consulta** (do paciente logado, sem canceladas) com **Detalhes** e **Reagendar**, **Agendar nova consulta**, ações rápidas e especialidades. Atalho **Minha agenda** (médico) ou **Cadastros** (recepção). Liga a sincronização em segundo plano. | Detalhes da consulta, Agendamento, Sinais vitais, Unidades próximas, Agenda do médico, Cadastros |
+| Agendamento | Especialidade → médico → dia (7 dias) → horário livre (30 em 30 min, a partir de `/horarios`). Confirma, agenda o lembrete de 1 h antes e envia SMS. No reagendamento, abre com o mesmo médico e cancela a consulta antiga depois de criar a nova. | Home, Minhas consultas |
+| Minhas consultas | Abas **Próximas** e **Anteriores** com as consultas do usuário, selo de status e cancelamento (com confirmação, remoção do lembrete e SMS). Botão **+** abre o agendamento. | Detalhes da consulta, Agendamento |
+| Detalhes da consulta | Médico, data, hora e unidade; **mapa da clínica** (OpenStreetMap) com distância e tempo estimados pelo GPS; **Abrir rota** no app de mapas; **Reagendar** e **Cancelar consulta**. | Sinais vitais, Agendamento, Minhas consultas |
+| Unidades próximas | Endereço e mapa da clínica dentro do app; **Abrir no mapa** externo. | Home |
+| Sinais vitais | Busca e conecta o aparelho Bluetooth (simulado por padrão), mostra frequência cardíaca ao vivo, oxigênio, temperatura e pressão, e importa para o prontuário (`POST /sinais-vitais`) na próxima consulta **do paciente**. Sem consulta, não envia. Inserção manual como alternativa. | Tela anterior |
+| Agenda do médico | Consultas marcadas com o médico logado (`medicoId`), em **Próximas** e **Anteriores**, agrupadas por dia. | Home |
+| Cadastros | Hub da recepção: Médicos, Pacientes, Especialidades e Horários disponíveis. | Médicos, Cadastro |
+| Cadastro | Tela genérica de CRUD (pacientes, especialidades, horários) montada a partir de `src/domains/cadastros/recursos.js`, com validação. | Cadastros |
+| Médicos | Listagem de médicos e formulário de cadastro/edição/exclusão (CRUD). Botão **Sair** no cabeçalho. | Cadastros, Login (ao sair) |
 | Perfil | Foto pela câmera ou galeria, dados pessoais, preferências (login por biometria, lembretes, sincronização) e **Sair da conta**. | Login (ao sair) |
-| Splash *(planejada)* | [a preencher] | Menu |
-| Menu *(planejada)* | [a preencher] | Médicos, Pacientes, Consultas |
-| [adicionar novas telas conforme implementadas] | | |
 
 ## Tecnologias
 
@@ -92,11 +99,31 @@ alguns destes itens.
   Keystore no Android)
 - `expo-local-authentication` — login biométrico: confirma a digital no aparelho para
   liberar o token já guardado no cofre
-- [a preencher: bibliotecas adicionadas a cada aula — expo-camera/expo-image-picker,
-  expo-location, expo-notifications, expo-task-manager,
-  react-native-maps, etc.]
-- API RESTful da clínica (mock local via `json-server` durante o desenvolvimento) e API
-  de autenticação mock (`servidor/auth-api.js`, Node puro, sem dependências)
+- `expo-image-picker` — foto de perfil pela câmera ou galeria
+- `expo-location` — GPS para distância e tempo até a clínica
+- `react-native-ble-plx` — leitura de sinais vitais via Bluetooth (modo simulado por padrão)
+- `expo-notifications` — lembrete local 1 hora antes da consulta
+- `expo-background-task` + `expo-task-manager` — sincronização da agenda em segundo plano
+- `react-native-webview` — mapa do OpenStreetMap dentro do app (iframe na web)
+- `react-native-svg` e `lucide-react-native` — gráficos e ícones
+- API RESTful da clínica (mock local via `json-server` durante o desenvolvimento), API
+  de autenticação mock (`servidor/auth-api.js`) e gateway de SMS simulado
+  (`servidor/sms-api.js`), ambos em Node puro, sem dependências
+- [Maestro](https://maestro.mobile.dev) — testes end-to-end (`.maestro/`)
+- EAS Build/Submit — build de produção e envio às lojas (`eas.json`)
+
+### Web Services de terceiros
+
+| Serviço | Para quê | Onde |
+|---|---|---|
+| Nominatim (OpenStreetMap) | Geocodificar o endereço da clínica (coordenadas) | `src/api/geocoding.js` |
+| OpenStreetMap (mapa embutido) | Mapa da clínica dentro do app | `src/domains/clinica/components/MapaClinica.js` |
+| Google Maps (link) | **Abrir rota** / **Abrir no mapa** no app de mapas do celular | `src/domains/clinica/services/clinicaService.js` |
+| Gateway de SMS | Confirmação, reagendamento e cancelamento por SMS (simulado por `servidor/sms-api.js`) | `src/api/sms.js` |
+
+Todos passam por `src/api/httpExterno.js` (timeout e sem o token da clínica), exceto os
+links e o mapa embutido, que são abertos pelo próprio sistema/WebView. O lembrete é uma
+notificação **local**, agendada no aparelho, sem serviço de push de terceiros.
 
 ## Pré-requisitos
 
@@ -114,8 +141,8 @@ alguns destes itens.
 ## Instalação e configuração
 
 ```bash
-git clone [url-do-repositorio-da-squad]
-cd [nome-da-pasta-do-projeto]
+git clone https://github.com/TatianaGSilva7/proj-clinica-smartclinic
+cd proj-clinica-smartclinic
 npm install
 ```
 
@@ -131,6 +158,7 @@ cp .env.example .env   # depois troque SEU_IP pelo seu IP
 ```env
 EXPO_PUBLIC_API_URL=http://SEU_IP:3000    # json-server (CRUD)
 EXPO_PUBLIC_AUTH_URL=http://SEU_IP:3001   # auth-api (login)
+EXPO_PUBLIC_SMS_URL=http://SEU_IP:3002    # sms-api (gateway de SMS simulado)
 ```
 
 O `src/api/config.js` lê essas variáveis (sem `.env`, usa `localhost`). Depois de alterar o
@@ -155,17 +183,26 @@ Cada comando em um terminal separado, mantidos abertos enquanto o app estiver em
 ```bash
 npm run mock-api   # json-server com mockup/db.json, porta 3000
 npm run auth-api   # API de autenticação (servidor/auth-api.js), porta 3001
+npm run sms-api    # gateway de SMS simulado (servidor/sms-api.js), porta 3002
 ```
 
-Usuários de teste da API de autenticação: `recepcao@clinica.com` / `clinica123` e
-`joao@clinica.com` / `medico123`. Os tokens ficam em memória: reiniciar o `auth-api`
-encerra todas as sessões.
+Usuários de teste da API de autenticação:
+
+| Perfil | E-mail | Senha | Observação |
+|---|---|---|---|
+| Recepção | `recepcao@clinica.com` | `clinica123` | vê o atalho **Cadastros** |
+| Médico | `joao@clinica.com` | `medico123` | vê **Minha agenda** (`medicoId: joao-oliveira`) |
+| Paciente | `fernanda@clinica.com` | `paciente123` | tem consultas no mock e telefone para SMS |
+
+Os tokens ficam em memória: reiniciar o `auth-api` encerra todas as sessões (saia e entre
+de novo no app). Os SMS "enviados" aparecem no terminal do `sms-api` e em
+`GET http://localhost:3002/mensagens`.
 
 ## Como executar
 
 > **Aviso sobre Bluetooth:** O modo real do `react-native-ble-plx` NÃO funciona no Expo Go (precisa de código nativo). O modo real exige development build (`npx expo run:android` ou EAS Build). Por padrão o app roda em MODO_SIMULADO, que funciona perfeitamente no Expo Go.
 
-Com as duas APIs no ar, em um terceiro terminal:
+Com as APIs no ar, em outro terminal:
 
 ```bash
 npx expo start
@@ -210,8 +247,9 @@ Os domínios dependem de `src/api/`, nunca o contrário.
 
 ### Fluxo
 
-1. **Abertura do app:** `App.js` consulta `estaLogado()`. Enquanto verifica, mostra um
-   carregando; depois abre em **Médicos** (há token) ou em **Login** (não há).
+1. **Abertura do app:** no celular, abre a tela de **biometria**, que confere o token no
+   cofre e a preferência do Perfil. Sem sessão (ou com a biometria desligada), vai para o
+   **Login**; com a digital confirmada, vai para a **Home**. Na web, abre direto no Login.
 2. **Login:** `login()` envia e-mail e senha, recebe o token e o grava no cofre
    (`expo-secure-store`). A senha é apagada do estado. Credencial errada (401) mostra
    "E-mail ou senha inválidos", sem dizer qual campo errou.
@@ -256,22 +294,29 @@ um, quando a permissão é pedida e o que acontece se o usuário negar:
 | Câmera | Ao tocar em **Tirar foto** no Perfil | Aviso explicando como liberar; a galeria continua disponível |
 | Biometria | Ao abrir o app com sessão salva, ou ao ligar **Login por biometria** no Perfil | Entra com e-mail e senha |
 | Localização (GPS) | Ao abrir **Detalhes da consulta** | Some só a distância/tempo; endereço e **Abrir rota** continuam funcionando |
-| Bluetooth | [a preencher — Aula 7] | [a preencher] |
-| Notificações | [a preencher — Aulas 8-9] | [a preencher] |
+| Bluetooth | Ao abrir **Sinais vitais** (modo real) | Aviso explicando como liberar; **Inserir manualmente** continua disponível |
+| Notificações | Ao confirmar uma consulta com **Lembrar 1 hora antes** ligado | A consulta é confirmada normalmente; a tela explica como permitir as notificações para receber o lembrete |
 
 ## Testes
 
-<!-- Preencher na Aula 14 -->
+Testes end-to-end com [Maestro](https://maestro.mobile.dev): login, agendar e cancelar
+consulta, agenda do médico, CRUD de especialidade e sair da conta. Pré-requisitos e
+detalhes em [`.maestro/README.md`](.maestro/README.md).
 
 ```bash
-[comando para rodar os testes end-to-end]
+maestro test -e APP_ID=br.com.smartclinic.app .maestro/
 ```
 
 ## Build de produção e publicação
 
-<!-- Preencher na Aula 16 -->
+Feito com EAS Build e EAS Submit (perfis `development`, `preview` e `production` no
+[`eas.json`](eas.json)). O passo a passo completo, com o checklist antes de publicar,
+a Google Play e a App Store, está em [Docs/PUBLICACAO.md](Docs/PUBLICACAO.md).
 
-[a preencher: passos de geração do build com EAS Build e submissão às lojas]
+```bash
+eas build --profile production --platform android
+eas submit --profile production --platform android
+```
 
 ## Equipe e colaboração
 
