@@ -17,7 +17,7 @@
     {
       "id": "3",
       "usuarioId": 3,
-      "medicoId": "6",
+      "medicoId": "helena-prado",
       "dataHora": "2026-10-12T10:30:00",
       "status": "Confirmada"
     },
@@ -57,20 +57,8 @@
     {
       "nome": "Carlos Santos",
       "especialidade": "Neurologista",
-      "crm": "56789/BAccc",
+      "crm": "56789/BA",
       "id": "5"
-    },
-    {
-      "nome": "Henrique",
-      "especialidade": "Cardiologista",
-      "crm": "123",
-      "id": "6fumREs_BcE"
-    },
-    {
-      "nome": "Teste",
-      "especialidade": "Teste",
-      "crm": "123",
-      "id": "R_CTWS4M740"
     }
   ],
   "pacientes": [
@@ -165,15 +153,15 @@
       "diaSemana": "Quinta-feira",
       "horaInicio": "13:00",
       "horaFim": "17:00"
-    }
-  ],
-  "sinais-vitais": [
+    },
     {
-      "consultaId": "123",
-      "frequenciaCardiaca": 75,
-      "origem": "manual",
-      "id": "sjDvclnSKpI"
+      "id": "5",
+      "medicoId": "4",
+      "diaSemana": "Sexta-feira",
+      "horaInicio": "08:00",
+      "horaFim": "12:00"
     }
   ],
+  "sinais-vitais": [],
   "$schema": "./node_modules/json-server/schema.json"
 }
